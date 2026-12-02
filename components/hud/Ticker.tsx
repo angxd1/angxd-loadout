@@ -47,7 +47,7 @@ export function Ticker({ lines, speed = 48, label = "Status" }: TickerProps) {
         <span className="shrink-0 whitespace-nowrap">
           <TickerLine line={line} />
         </span>
-        <span aria-hidden="true" className="shrink-0 px-8 text-line-strong">
+        <span aria-hidden="true" className="shrink-0 px-4 text-line-strong">
           ▪
         </span>
       </Fragment>
