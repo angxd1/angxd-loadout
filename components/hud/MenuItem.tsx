@@ -95,7 +95,7 @@ export function MenuItem({
             !primary
               ? "text-[22px] font-semibold lg:text-[24px]"
               : labelSize === "mission"
-                ? "text-[24px] md:text-[26px] lg:text-[30px]"
+                ? "text-[22px] leading-[0.95] tracking-[0.06em] md:text-[26px] md:leading-normal md:tracking-[0.08em] lg:text-[30px]"
                 : "text-[26px] md:text-[28px] lg:text-[36px]"
           } ${active ? "text-text-0" : "text-text-1"}`}
         >
@@ -103,7 +103,7 @@ export function MenuItem({
         </span>
         <span
           aria-hidden="true"
-          className={`mb-[3px] h-px min-w-4 flex-1 self-baseline border-b border-dotted ${active ? "border-line-strong" : "border-line"}`}
+          className={`mb-[3px] h-px min-w-4 flex-1 self-baseline border-b border-dotted ${labelSize === "mission" ? "max-md:invisible" : ""} ${active ? "border-line-strong" : "border-line"}`}
         />
         <span className={`shrink-0 font-mono text-xs font-medium tracking-[0.08em] uppercase ${active ? "text-text-1" : "text-text-2"}`}>
           <span className="sr-only">: </span>
