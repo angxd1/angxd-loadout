@@ -20,6 +20,7 @@ export const operatorSchema = z.object({
   name: z.string().min(1),
   callsign: z.string().min(1),
   role: z.string().min(1),
+  headline: text.optional(),
   school: text,
   graduation: text,
   location: text,
