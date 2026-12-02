@@ -26,11 +26,11 @@ function PhotoOverlay() {
 }
 
 /** Hero photo: 3:2, overlay + scanlines, caption strip, L-brackets. */
-function HeroPhoto({ photo }: { photo: ResolvedPhoto }) {
+function HeroPhoto({ photo, priority = false }: { photo: ResolvedPhoto; priority?: boolean }) {
   return (
     <figure className="fade-in relative">
       <div className="relative aspect-[3/2] overflow-hidden border border-line bg-bg-0">
-        <Image src={photo.src} alt={photo.alt} fill priority sizes="(min-width: 1024px) 560px, 100vw" className="object-cover" />
+        <Image src={photo.src} alt={photo.alt} fill priority={priority} sizes="(min-width: 1024px) 560px, 100vw" className="object-cover" />
         <PhotoOverlay />
         {photo.caption ? (
           <figcaption className="absolute bottom-0 left-0 bg-bg-0/80 px-3 py-1.5 font-mono text-[11px] tracking-[0.08em] text-text-1 uppercase">
@@ -186,9 +186,10 @@ export function Briefing({ data, operatorName }: { data: BriefingData; operatorN
       </BriefSection>
     ) : null;
 
-  const heroNode =
+  // Rendered once per breakpoint (header order differs); only the desktop copy is preloaded.
+  const heroFor = (priority: boolean) =>
     hero === "photo" && photo ? (
-      <HeroPhoto photo={photo} />
+      <HeroPhoto photo={photo} priority={priority} />
     ) : hero === "diagram" ? (
       <ArchitectureDiagram nodes={data.architecture} figure={data.pos} />
     ) : hero === "chips" ? (
@@ -231,7 +232,7 @@ export function Briefing({ data, operatorName }: { data: BriefingData; operatorN
       {/* Header */}
       <Frame as="header" chamfer={14} className="mt-4" innerClassName="!p-5 md:!p-10">
         <div className="grid gap-6 lg:grid-cols-12 lg:gap-6">
-          {hero === "photo" ? <div className="lg:hidden">{heroNode}</div> : null}
+          {hero === "photo" ? <div className="lg:hidden">{heroFor(false)}</div> : null}
           <div className="relative lg:col-span-7">
             <p className="eyebrow-reveal font-mono text-xs font-medium tracking-[0.12em] text-text-2 uppercase lg:pr-[248px]">{eyebrow}</p>
             <h1 id="briefing-title" tabIndex={-1} className="brief-in mt-4 outline-none lg:pr-[248px]" style={delay(60)}>
@@ -269,33 +270,38 @@ export function Briefing({ data, operatorName }: { data: BriefingData; operatorN
               </p>
             ) : null}
           </div>
-          <div className="hidden lg:col-span-5 lg:block">{heroNode}</div>
+          <div className="hidden lg:col-span-5 lg:block">{heroFor(true)}</div>
         </div>
 
         <div className="brief-in mt-8" style={delay(240)}>
           <Sitrep cells={cells} />
         </div>
         <LinkRow data={data} />
-        {hero !== "photo" ? <div className="mt-6 lg:hidden">{heroNode}</div> : null}
+        {hero !== "photo" ? <div className="mt-6 lg:hidden">{heroFor(false)}</div> : null}
       </Frame>
 
-      {/* Body */}
-      <div className={`mt-12 grid gap-12 ${hasRail && reading.length > 0 ? "lg:grid-cols-12 lg:gap-6" : ""}`}>
+      {/* Body. Each section renders once; on phones the columns dissolve (display: contents)
+          and `order` puts the debrief after the rail, before the attachments. */}
+      <div className={`mt-12 flex flex-col gap-12 ${hasRail && (reading.length > 0 || debrief) ? "lg:grid lg:grid-cols-12 lg:items-start lg:gap-x-6" : ""}`}>
         {reading.length > 0 || debrief ? (
-          <div className={`flex flex-col gap-12 ${hasRail ? "lg:col-span-7" : "lg:max-w-[calc(7/12*100%)]"}`}>
-            {reading}
-            {/* Phone order puts the debrief after the rail; desktop keeps it in the reading column. */}
-            {debrief ? <div className="hidden lg:block">{debrief}</div> : null}
+          <div className={`contents lg:flex lg:flex-col lg:gap-12 ${hasRail ? "lg:col-span-7" : "lg:max-w-[calc(7/12*100%)]"}`}>
+            {reading.map((section, i) => (
+              <div key={i} className="order-1 lg:order-none">
+                {section}
+              </div>
+            ))}
+            {debrief ? <div className="order-3 lg:order-none">{debrief}</div> : null}
           </div>
         ) : null}
         {hasRail ? (
-          <div className="flex flex-col gap-12 lg:col-span-5">
-            {rail}
-            {debrief ? <div className="lg:hidden">{debrief}</div> : null}
-            {attachmentSection}
+          <div className="contents lg:col-span-5 lg:flex lg:flex-col lg:gap-12">
+            {rail.map((section, i) => (
+              <div key={i} className="order-2 lg:order-none">
+                {section}
+              </div>
+            ))}
+            {attachmentSection ? <div className="order-4 lg:order-none">{attachmentSection}</div> : null}
           </div>
-        ) : debrief ? (
-          <div className="lg:hidden">{debrief}</div>
         ) : null}
       </div>
 
