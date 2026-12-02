@@ -6,7 +6,7 @@
 import { spawn } from "node:child_process";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { chromium } from "@playwright/test";
+import { chromium, type Page } from "@playwright/test";
 import { QA_BASE_URL, QA_PORT, ROUTES, VIEWPORTS } from "./routes";
 
 const milestone = process.argv[2] ?? process.env.QA_MILESTONE ?? "m1";
@@ -23,6 +23,22 @@ async function waitForServer(url: string, timeoutMs = 60_000) {
     await new Promise((r) => setTimeout(r, 500));
   }
   throw new Error(`Server did not start at ${url}`);
+}
+
+/** Scroll through the page so lazy images load, then wait until every <img> has decoded. */
+async function loadLazyImages(page: Page) {
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += window.innerHeight / 2) {
+      window.scrollTo(0, y);
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    await Promise.all(
+      Array.from(document.images).map((img) =>
+        img.complete ? Promise.resolve() : new Promise((r) => img.addEventListener("load", r, { once: true })),
+      ),
+    );
+    window.scrollTo(0, 0);
+  });
 }
 
 function slug(route: string) {
@@ -43,6 +59,7 @@ async function main() {
         await page.evaluate(() => document.fonts.ready);
         const base = join(outDir, `${slug(route)}-${vp.name}-${vp.width}`);
         await page.screenshot({ path: `${base}-fold.png` });
+        await loadLazyImages(page);
         await page.screenshot({ path: `${base}-full.png`, fullPage: true });
         console.log(`✓ ${route} @ ${vp.width}×${vp.height}`);
       }
