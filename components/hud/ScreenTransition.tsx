@@ -6,6 +6,13 @@ type Run = (go: () => void) => void;
 
 const TransitionContext = createContext<Run>((go) => go());
 
+let navigatedInApp = false;
+
+/** True once any in-app screen change has run (as opposed to a direct page load). */
+export function hasNavigatedInApp(): boolean {
+  return navigatedInApp;
+}
+
 const GLITCH_MS = 60;
 const WIPE_IN_MS = 120;
 const WIPE_OUT_MS = 120;
@@ -30,6 +37,7 @@ export function ScreenTransitionProvider({ children }: { children: ReactNode }) 
 
   const run = useCallback<Run>((go) => {
     if (busy.current) return;
+    navigatedInApp = true;
     if (reducedMotion()) {
       go();
       return;
