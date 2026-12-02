@@ -148,6 +148,46 @@ html {
   mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent);
 }
 
+/* Loader (boot): lines wipe in, segments switch on, % counts up — all CSS. */
+@keyframes loader-reveal {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes loader-show {
+  from { visibility: hidden; }
+  to { visibility: visible; }
+}
+@keyframes loader-seg-on {
+  to { background-color: var(--data); }
+}
+.loader-line {
+  animation: loader-reveal 140ms steps(20, end) both;
+}
+.loader-done {
+  animation: loader-show 1ms steps(1, end) both;
+}
+.loader-seg {
+  animation: loader-seg-on 1ms steps(1, end) both;
+}
+@property --pct {
+  syntax: "<integer>";
+  initial-value: 0;
+  inherits: false;
+}
+@keyframes loader-pct {
+  from { --pct: 0; }
+  to { --pct: 100; }
+}
+.loader-pct {
+  animation-name: loader-pct;
+  animation-timing-function: steps(20, end);
+  animation-fill-mode: both;
+  counter-reset: pct var(--pct);
+}
+.loader-pct::after {
+  content: counter(pct) "%";
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
