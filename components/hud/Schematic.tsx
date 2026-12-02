@@ -52,7 +52,8 @@ export function Schematic({ nodes, stack, figure, orientation = "wrap", perRow =
           <div aria-hidden="true" className="flex flex-col items-center gap-1">
             {toRows(nodes, vertical, perRow).map((row, r) => (
               <Fragment key={r}>
-                {r > 0 ? <span className="font-mono text-xs leading-none text-data">↓</span> : null}
+                {/* Flow continues from the end of the previous row, so the arrow sits under its last node. */}
+                {r > 0 ? <span className="self-end pr-6 font-mono text-xs leading-none text-data">↓</span> : null}
                 <div className="flex items-center gap-1.5">
                   {row.map(({ node, index }, i) => (
                     <Fragment key={`${node}-${index}`}>
