@@ -261,6 +261,27 @@ html[data-boot="done"] .boot-overlay {
   100% { opacity: 1; }
 }
 
+/* Title wordmark: a soft neutral light band sweeps across every 6s (900ms pass). */
+.title-wordmark {
+  position: relative;
+}
+.title-wordmark::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  color: transparent;
+  background: linear-gradient(100deg, transparent 40%, rgb(232 237 242 / 0.28) 50%, transparent 60%) no-repeat;
+  background-size: 300% 100%;
+  background-position: 150% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: title-sweep 6s var(--ease-out) 1s infinite;
+}
+@keyframes title-sweep {
+  0% { background-position: 150% 0; }
+  15%, 100% { background-position: -50% 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -270,6 +291,7 @@ html[data-boot="done"] .boot-overlay {
   .blink { animation: none; }
   .ticker { display: none !important; }
   .boot-overlay { display: none; }
+  .title-wordmark::after { display: none; }
 }
 
 .capitalize-first::first-letter { text-transform: uppercase; }
