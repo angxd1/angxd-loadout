@@ -1,13 +1,12 @@
 "use client";
 
 import { m } from "motion/react";
-import { useRef, useState, type PointerEvent } from "react";
-import { Frame } from "@/components/hud/Frame";
 import { KeyCap } from "@/components/hud/KeyCap";
 import { Readout } from "@/components/hud/Readout";
 import { StatBar } from "@/components/hud/StatBar";
-import { usePointerKind, useReducedMotion } from "@/lib/input/usePointerKind";
+import { useReducedMotion } from "@/lib/input/usePointerKind";
 import type { MenuEntry } from "@/lib/menu";
+import { PreviewFrame } from "./PreviewFrame";
 import { PreviewVisual } from "./previews/PreviewVisual";
 
 type BodyProps = {
@@ -80,56 +79,16 @@ export function PreviewBody({ entry, onCta, compact = false }: BodyProps) {
   );
 }
 
-/**
- * Desktop preview panel (DESIGN.md §5): framed, fixed size, swaps content in
- * 160ms. Pointer coordinate readout + ≤8px parallax on fine pointers.
- */
+/** Desktop preview panel for a main-menu item. */
 export function MenuPreview({ entry, onCta }: { entry: MenuEntry; onCta: () => void }) {
-  const pointer = usePointerKind();
-  const reduced = useReducedMotion();
-  const ref = useRef<HTMLElement>(null);
-  const [coords, setCoords] = useState<{ x: number; y: number } | null>(null);
-  const interactive = pointer === "fine" && !reduced;
-
-  const onMove = (e: PointerEvent<HTMLElement>) => {
-    if (!interactive || !ref.current) return;
-    const r = ref.current.getBoundingClientRect();
-    const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
-    const y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
-    setCoords({ x, y });
-    ref.current.querySelectorAll<HTMLElement>("[data-parallax]").forEach((el) => {
-      el.style.transform = `translate(${(0.5 - x) * 16}px, ${(0.5 - y) * 16}px)`;
-    });
-  };
-
-  const onLeave = () => {
-    setCoords(null);
-    ref.current?.querySelectorAll<HTMLElement>("[data-parallax]").forEach((el) => {
-      el.style.transform = "";
-    });
-  };
-
-  const fmt = (n: number) => n.toFixed(2).replace(/^0/, "");
-  const coordText = coords ? `X${fmt(coords.x)} Y${fmt(coords.y)}` : "X.-- Y.--";
-
   return (
-    <section ref={ref} aria-label={`Preview: ${entry.label}`} onPointerMove={onMove} onPointerLeave={onLeave} className="h-full" data-menu-preview>
-      <Frame
-        label={`Preview // ${entry.index ? `${entry.index} ` : ""}${entry.label}`}
-        labelRight={interactive ? <span aria-hidden="true" className="tabular-nums">{coordText}</span> : undefined}
-        className="h-full"
-        innerClassName="lg:!p-8"
-      >
-        <m.div
-          key={entry.id}
-          className="h-full"
-          initial={reduced ? false : { opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <PreviewBody entry={entry} onCta={onCta} />
-        </m.div>
-      </Frame>
-    </section>
+    <PreviewFrame
+      ariaLabel={`Preview: ${entry.label}`}
+      label={`Preview // ${entry.index ? `${entry.index} ` : ""}${entry.label}`}
+      swapKey={entry.id}
+      marker="menu-preview"
+    >
+      <PreviewBody entry={entry} onCta={onCta} />
+    </PreviewFrame>
   );
 }

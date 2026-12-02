@@ -18,7 +18,7 @@ function Grid({ children, className = "" }: { children: ReactNode; className?: s
   return <div className={`hud-grid h-full w-full border border-line bg-bg-0 ${className}`}>{children}</div>;
 }
 
-function PhotoBand({ v }: { v: Extract<Visual, { kind: "photo" }> }) {
+export function PhotoBand({ v }: { v: Extract<Visual, { kind: "photo" }> }) {
   const { play } = useSound();
   return (
     <div className="relative h-full w-full overflow-hidden border border-line bg-bg-0">
