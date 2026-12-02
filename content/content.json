@@ -105,6 +105,7 @@
       "oneLiner": "Turns any STEM problem into a narrated, step-by-step lesson on an animated whiteboard, and lets you interrupt the tutor mid-lesson to ask why.",
       "status": "IN PROGRESS",
       "event": "Hackathon build",
+      "squad": "3-person team",
       "role": "Built Exam Cram mode end to end (a FastAPI service and Next.js page that turn uploaded course material into focused study plans and practice prompts) and the voice feature that lets learners talk to the tutor mid-lesson.",
       "objective": "Let learners watch a problem get solved step by step, and interrupt mid-lesson to ask why a step works.",
       "stack": ["Next.js", "TypeScript", "FastAPI", "Google Gemini API", "Server-Sent Events", "Python", "KaTeX"],
