@@ -81,20 +81,25 @@
       "slug": "doceo",
       "codename": "MISSION 02",
       "name": "Doceo — AI-Powered STEM Tutor",
-      "oneLiner": "Turns STEM problems into narrated, step-by-step lessons on an animated whiteboard.",
-      "status": "COMPLETE",
+      "oneLiner": "Turns any STEM problem into a narrated, step-by-step lesson on an animated whiteboard, and lets you interrupt the tutor mid-lesson to ask why.",
+      "status": "IN PROGRESS",
+      "event": "Hackathon build",
+      "squad": "3-person team",
+      "role": "Built Exam Cram mode end to end (a FastAPI service and Next.js page that turn uploaded course material into focused study plans and practice prompts) and the voice feature that lets learners talk to the tutor mid-lesson.",
       "objective": "Let learners watch a problem get solved step by step, and interrupt mid-lesson to ask why a step works.",
-      "stack": ["Next.js", "TypeScript", "FastAPI", "Google Gemini API", "Server-Sent Events"],
+      "stack": ["Next.js", "TypeScript", "FastAPI", "Google Gemini API", "Server-Sent Events", "Python", "KaTeX"],
       "execution": [
         "Streamed lesson steps and voice narration in sync over Server-Sent Events",
         "Designed Gemini prompt pipelines that generate structured lessons driving both narration and whiteboard playback",
-        "Supported mid-lesson interruptions so learners can ask why a step works"
+        "Built Exam Cram: study plans and practice prompts grounded in the learner's own uploaded material",
+        "Supported mid-lesson interruptions, by text or voice, so learners can ask why a step works"
       ],
       "architecture": ["Next.js client", "FastAPI", "Gemini API", "SSE stream", "Animated whiteboard"],
       "outcome": "TODO",
-      "debrief": "TODO",
+      "debrief": "Doceo was one of my first hackathons, and we ran out of clock before we could finish. The lesson stuck: lock in a small core that works end to end, then layer on the impressive features. A finished demo beats an ambitious one that's 80% done. I'm now taking Doceo the rest of the way to a deployed launch.",
+      "_editorNote": "Did not place at the hackathon and wasn't finished in time; don't imply an award. Role is from Angad's commits (exam_cram service/router/page, voice router + hook).",
       "media": ["TODO: /media/missions/doceo/whiteboard.png"],
-      "links": { "code": "TODO", "demo": "TODO" }
+      "links": { "code": "https://github.com/athravseruwam07/doceo", "demo": "TODO" }
     },
     {
       "slug": "data-health-console",
