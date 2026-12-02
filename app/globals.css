@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+/* DESIGN.md §3 — colour tokens. Raw CSS variables for direct use… */
+:root {
+  --bg-0: #07090b;
+  --bg-1: #0e1216;
+  --bg-2: #161c22;
+  --line: #2a333c;
+  --line-strong: #44505c;
+  --text-0: #e8edf2;
+  --text-1: #a7b2bd;
+  --text-2: #6b7782;
+  --accent: #f5a524;
+  --accent-dim: #f5a52433;
+  --data: #5ce1e6;
+  --ok: #4ade80;
+  --alert: #ff4d4d;
+  color-scheme: dark;
+}
+
+/* …and mapped into the Tailwind theme (bg-bg-1, text-accent, border-line…). */
+@theme inline {
+  --color-bg-0: var(--bg-0);
+  --color-bg-1: var(--bg-1);
+  --color-bg-2: var(--bg-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-text-0: var(--text-0);
+  --color-text-1: var(--text-1);
+  --color-text-2: var(--text-2);
+  --color-accent: var(--accent);
+  --color-accent-dim: var(--accent-dim);
+  --color-data: var(--data);
+  --color-ok: var(--ok);
+  --color-alert: var(--alert);
+}
+
+html {
+  background: var(--bg-0);
+  color: var(--text-0);
+}
