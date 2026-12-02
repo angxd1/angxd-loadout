@@ -240,12 +240,19 @@ html[data-boot="skip"] .boot-overlay,
 html[data-boot="done"] .boot-overlay {
   display: none;
 }
+/* Fade out, then a separate zero-length step that guarantees the overlay can
+   never sit invisible over the title catching clicks (matters with JS off). */
 .boot-overlay {
-  animation: boot-exit 150ms linear 1650ms both;
+  animation:
+    boot-exit 150ms linear 1650ms both,
+    boot-gone 0s linear 1800ms forwards;
 }
 @keyframes boot-exit {
-  0%, 44% { opacity: 1; visibility: visible; }
-  100% { opacity: 0; visibility: hidden; }
+  0%, 44% { opacity: 1; }
+  100% { opacity: 0; pointer-events: none; }
+}
+@keyframes boot-gone {
+  to { visibility: hidden; pointer-events: none; }
 }
 .boot-glitch {
   /* no fill: the RGB split only exists during its two frames */
