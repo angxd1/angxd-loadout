@@ -296,6 +296,49 @@ html[data-boot="done"] .boot-overlay {
   15%, 100% { background-position: -50% 0; }
 }
 
+/* Architecture packet: one cyan square runs down the spine, IN → OUT. */
+@keyframes packet-run {
+  from { top: -2px; opacity: 1; }
+  95% { opacity: 1; }
+  to { top: calc(100% - 4px); opacity: 0; }
+}
+@keyframes packet-run-again {
+  from { top: -2px; opacity: 1; }
+  95% { opacity: 1; }
+  to { top: calc(100% - 4px); opacity: 0; }
+}
+.arch-packet {
+  opacity: 0;
+  animation: packet-run 900ms linear 600ms 1 both;
+}
+@media (hover: hover) and (pointer: fine) {
+  /* Switching the animation name restarts it: a replay on hover. */
+  .arch:hover .arch-packet { animation-name: packet-run-again; animation-delay: 0ms; }
+}
+
+/* Briefing header stagger (≤600ms). --d sets each element's delay. */
+@keyframes brief-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.brief-in {
+  animation: brief-in 240ms var(--ease-out) var(--d, 0ms) both;
+}
+@keyframes eyebrow-reveal {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+.eyebrow-reveal {
+  animation: eyebrow-reveal 200ms steps(16, end) both;
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.fade-in {
+  animation: fade-in 300ms linear both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -306,6 +349,7 @@ html[data-boot="done"] .boot-overlay {
   .ticker > :not(ul) { display: none !important; }
   .boot-overlay { display: none; }
   .title-wordmark::after { display: none; }
+  .arch-packet { display: none; }
 }
 
 .capitalize-first::first-letter { text-transform: uppercase; }
