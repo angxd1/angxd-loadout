@@ -1,4 +1,4 @@
-import { Emblem } from "@/components/hud/Emblem";
+import { Disclaimer } from "@/components/hud/Disclaimer";
 import { content, filled } from "@/lib/content";
 
 /** Layout-level footer with the IP disclaimer (DESIGN.md §10), on every route. */
@@ -11,10 +11,7 @@ export function SiteFooter() {
           © {new Date().getFullYear()} {operator.name}
           {filled(operator.location) ? ` · ${operator.location}` : ""}
         </p>
-        <p className="flex items-center gap-2 font-mono text-[11px] leading-snug tracking-[0.04em] text-text-2">
-          <Emblem variant="mark" size={16} />
-          Original design inspired by early-2010s shooter menus. Not affiliated with any game publisher.
-        </p>
+        <Disclaimer />
       </div>
     </footer>
   );
