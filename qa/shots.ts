@@ -34,9 +34,16 @@ async function loadLazyImages(page: Page) {
       window.scrollTo(0, y);
       await new Promise((r) => setTimeout(r, 50));
     }
+    // Only rendered images: a lazy image inside a display:none block never loads.
+    const visible = Array.from(document.images).filter((img) => img.offsetParent !== null);
     await Promise.all(
-      Array.from(document.images).map((img) =>
-        img.complete ? Promise.resolve() : new Promise((r) => img.addEventListener("load", r, { once: true })),
+      visible.map((img) =>
+        img.complete
+          ? Promise.resolve()
+          : Promise.race([
+              new Promise((r) => img.addEventListener("load", r, { once: true })),
+              new Promise((r) => setTimeout(r, 5000)),
+            ]),
       ),
     );
     window.scrollTo(0, 0);
