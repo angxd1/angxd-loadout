@@ -132,6 +132,22 @@ html {
   animation: stamp-land 170ms var(--ease-snap) 200ms both;
 }
 
+/* Ticker crawl: the track holds two copies, so -50% is one seamless loop. */
+@keyframes ticker-crawl {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.ticker-track {
+  animation: ticker-crawl 60s linear infinite;
+}
+.ticker-mask:hover .ticker-track,
+.ticker:focus-within .ticker-track {
+  animation-play-state: paused;
+}
+.ticker-mask {
+  mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -139,6 +155,7 @@ html {
     transition-duration: 0.01ms !important;
   }
   .blink { animation: none; }
+  .ticker { display: none !important; }
 }
 
 .capitalize-first::first-letter { text-transform: uppercase; }
