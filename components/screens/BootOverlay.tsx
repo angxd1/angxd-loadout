@@ -25,8 +25,8 @@ function finish(): void {
  * Inline script that runs before first paint: returning visitors and
  * reduced-motion users never see a boot frame. Rendered just before the overlay.
  */
-export const BOOT_GATE_SCRIPT = `var d=document.documentElement;try{if(!d.dataset.boot&&(localStorage.getItem("${STORAGE_KEYS.booted}")==="1"||matchMedia("(prefers-reduced-motion: reduce)").matches))d.dataset.boot="skip"}catch(e){}
-addEventListener("keydown",function h(e){if(d.dataset.ready){removeEventListener("keydown",h);return}if(d.dataset.boot==="skip"&&(e.key==="Enter"||e.key===" ")&&!(e.target&&e.target.closest&&e.target.closest("a,button"))){d.dataset.earlyDeploy="1";removeEventListener("keydown",h)}});`;
+export const BOOT_GATE_SCRIPT = `(function(){var d=document.documentElement;try{if(!d.dataset.boot&&(localStorage.getItem("${STORAGE_KEYS.booted}")==="1"||matchMedia("(prefers-reduced-motion: reduce)").matches))d.dataset.boot="skip"}catch(e){}
+addEventListener("keydown",function h(e){if(d.dataset.ready){removeEventListener("keydown",h);return}if(d.dataset.boot==="skip"&&(e.key==="Enter"||e.key===" ")&&!(e.target&&e.target.closest&&e.target.closest("a,button"))){d.dataset.earlyDeploy="1";removeEventListener("keydown",h)}})})();`;
 
 /**
  * Boot sequence (DESIGN.md §7), ≤1.8s. The whole timeline is CSS, so it plays
