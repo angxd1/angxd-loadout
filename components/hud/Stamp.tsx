@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 type StampTone = "ok" | "data" | "alert" | "muted";
 
 const TONES: Record<StampTone, string> = {
@@ -17,14 +19,14 @@ type StampProps = {
   animate?: boolean;
   /** Delay before the slam, in ms (default 200). */
   delayMs?: number;
-  /** Extra classes, e.g. a different rotation for a second impression. */
-  className?: string;
+  /** Resting angle in degrees (default −4; a second impression might use +3). */
+  rotate?: number;
   /** Hook for listeners (e.g. the briefing's stamp cue). */
   marker?: string;
 };
 
 /** Rubber-stamp status, e.g. `2ND / 60` or `MISSION COMPLETE`. Rotated −4° by default. */
-export function Stamp({ children, label, tone = "ok", size = "sm", animate = false, delayMs, className = "", marker }: StampProps) {
+export function Stamp({ children, label, tone = "ok", size = "sm", animate = false, delayMs, rotate = -4, marker }: StampProps) {
   const lg = size === "lg";
   return (
     <span
@@ -32,8 +34,8 @@ export function Stamp({ children, label, tone = "ok", size = "sm", animate = fal
       data-stamp={marker}
       className={`relative inline-block border-2 bg-bg-0/70 font-mono font-medium uppercase ${TONES[tone]} ${
         lg ? "px-3.5 py-1.5 text-base tracking-[0.12em]" : "px-2 py-1 text-xs tracking-[0.08em]"
-      } ${className || "-rotate-[4deg]"} ${animate ? "stamp-land" : ""}`}
-      style={animate && delayMs !== undefined ? { animationDelay: `${delayMs}ms` } : undefined}
+      } stamp ${animate ? "stamp-land" : ""}`}
+      style={{ "--stamp-rot": `${rotate}deg`, ...(animate && delayMs !== undefined ? { animationDelay: `${delayMs}ms` } : {}) } as CSSProperties}
     >
       {lg ? <span aria-hidden="true" className="pointer-events-none absolute inset-[3px] border border-current opacity-50" /> : null}
       {children}

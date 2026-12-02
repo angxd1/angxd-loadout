@@ -126,10 +126,13 @@ html {
 }
 
 /* Stamp slam: oversized and tilted → landed at −4°, with a 1-frame ink offset. */
+.stamp {
+  rotate: var(--stamp-rot, -4deg);
+}
 @keyframes stamp-land {
-  0% { opacity: 0; transform: scale(1.6) rotate(-10deg); }
-  95% { opacity: 1; transform: scale(1) rotate(-4deg); box-shadow: 1px 1px 0 currentColor; }
-  100% { opacity: 1; transform: scale(1) rotate(-4deg); box-shadow: none; }
+  0% { opacity: 0; scale: 1.6; rotate: calc(var(--stamp-rot, -4deg) - 6deg); }
+  95% { opacity: 1; scale: 1; rotate: var(--stamp-rot, -4deg); box-shadow: 1px 1px 0 currentColor; }
+  100% { opacity: 1; scale: 1; rotate: var(--stamp-rot, -4deg); box-shadow: none; }
 }
 .stamp-land {
   animation: stamp-land 170ms var(--ease-snap) 200ms both;
