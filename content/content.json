@@ -78,8 +78,29 @@
       }
     },
     {
-      "slug": "doceo",
+      "slug": "memolens",
       "codename": "MISSION 02",
+      "name": "MemoLens — Real-Time Dementia Care Assistant",
+      "oneLiner": "Recognizes familiar faces, tracks everyday items and fires contextual reminders for people living with dementia, while caregivers watch a live event feed.",
+      "status": "IN PROGRESS",
+      "role": "Built much of the backend and real-time layer: the WebSocket live-event feed, caregiver auth and invites, object tracking and the reminder engine, Celery workers, the Docker Compose stack, and the seed, deploy-check and end-to-end smoke-test tooling.",
+      "objective": "Help people living with dementia through the small moments (\"Who is this?\", \"Where are my keys?\", \"Did I take my medication?\") and give caregivers real-time visibility without hovering.",
+      "stack": ["FastAPI", "WebSockets", "PostgreSQL", "Redis", "Docker", "Celery", "Next.js", "YOLOv8", "Python"],
+      "execution": [
+        "Streamed camera frames over WebSockets into a FastAPI backend that runs face recognition and YOLO object detection, then pushes live events to caregivers",
+        "Built a contextual reminder engine (time, person, location or object) running on Celery workers over Redis",
+        "Containerized Postgres, Redis, backend and frontend with Docker Compose, plus seed, deploy-check and end-to-end smoke-test scripts"
+      ],
+      "architecture": ["Camera stream (WS)", "FastAPI", "CV + reminders", "PostgreSQL", "Live caregiver feed"],
+      "outcome": "TODO",
+      "debrief": "MemoLens taught me that real-time is a promise, not a feature. A caregiver watching a live feed notices a two-second lag instantly, so every hop (camera, detection, database, socket) has to earn its place. It also taught me to write the smoke test before the demo, not after the demo breaks.",
+      "_editorNote": "Role is taken from Angad's commits in the repo (WebSocket, auth, object/reminder services, Celery, Docker Compose, scripts, tests). Debrief is a builder draft Angad asked for; he will edit it.",
+      "media": ["TODO: /media/missions/memolens/screenshot.png"],
+      "links": { "code": "https://github.com/athravseruwam07/memolens", "demo": "TODO" }
+    },
+    {
+      "slug": "doceo",
+      "codename": "MISSION 03",
       "name": "Doceo — AI-Powered STEM Tutor",
       "oneLiner": "Turns any STEM problem into a narrated, step-by-step lesson on an animated whiteboard, and lets you interrupt the tutor mid-lesson to ask why.",
       "status": "IN PROGRESS",
@@ -102,7 +123,7 @@
     },
     {
       "slug": "leveldub",
-      "codename": "MISSION 06",
+      "codename": "MISSION 04",
       "name": "LevelDub — Adaptive Language Dubbing",
       "oneLiner": "Turns any English video into a language lesson: it re-voices the dialogue in Spanish, French, German or Portuguese at your level, synced to the original, with an AI tutor you can talk to.",
       "status": "COMPLETE",
@@ -123,7 +144,7 @@
     },
     {
       "slug": "data-health-console",
-      "codename": "MISSION 03",
+      "codename": "MISSION 05",
       "name": "Data Health Console",
       "oneLiner": "Grades any CSV 0–100 for trustworthiness before you model it, and shows exactly which checks it failed.",
       "status": "COMPLETE",
@@ -143,29 +164,8 @@
       "links": { "code": "https://github.com/angxd1/Data-Analyzer", "demo": "TODO" }
     },
     {
-      "slug": "memolens",
-      "codename": "MISSION 04",
-      "name": "MemoLens — Real-Time Dementia Care Assistant",
-      "oneLiner": "Recognizes familiar faces, tracks everyday items and fires contextual reminders for people living with dementia, while caregivers watch a live event feed.",
-      "status": "IN PROGRESS",
-      "role": "Built much of the backend and real-time layer: the WebSocket live-event feed, caregiver auth and invites, object tracking and the reminder engine, Celery workers, the Docker Compose stack, and the seed, deploy-check and end-to-end smoke-test tooling.",
-      "objective": "Help people living with dementia through the small moments (\"Who is this?\", \"Where are my keys?\", \"Did I take my medication?\") and give caregivers real-time visibility without hovering.",
-      "stack": ["FastAPI", "WebSockets", "PostgreSQL", "Redis", "Docker", "Celery", "Next.js", "YOLOv8", "Python"],
-      "execution": [
-        "Streamed camera frames over WebSockets into a FastAPI backend that runs face recognition and YOLO object detection, then pushes live events to caregivers",
-        "Built a contextual reminder engine (time, person, location or object) running on Celery workers over Redis",
-        "Containerized Postgres, Redis, backend and frontend with Docker Compose, plus seed, deploy-check and end-to-end smoke-test scripts"
-      ],
-      "architecture": ["Camera stream (WS)", "FastAPI", "CV + reminders", "PostgreSQL", "Live caregiver feed"],
-      "outcome": "TODO",
-      "debrief": "MemoLens taught me that real-time is a promise, not a feature. A caregiver watching a live feed notices a two-second lag instantly, so every hop (camera, detection, database, socket) has to earn its place. It also taught me to write the smoke test before the demo, not after the demo breaks.",
-      "_editorNote": "Role is taken from Angad's commits in the repo (WebSocket, auth, object/reminder services, Celery, Docker Compose, scripts, tests). Debrief is a builder draft Angad asked for; he will edit it.",
-      "media": ["TODO: /media/missions/memolens/screenshot.png"],
-      "links": { "code": "https://github.com/athravseruwam07/memolens", "demo": "TODO" }
-    },
-    {
       "slug": "openclaw",
-      "codename": "MISSION 05",
+      "codename": "MISSION 06",
       "name": "OpenClaw on AWS",
       "oneLiner": "A hands-on AWS workshop: students went from a local AI note-taker to their own AI agent running on EC2 and answering in Discord.",
       "status": "COMPLETE",
