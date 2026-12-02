@@ -250,7 +250,7 @@ export function Briefing({ data, operatorName }: { data: BriefingData; operatorN
                 {complete ? "Mission complete" : data.status}
               </Stamp>
               {data.placement ? (
-                <span className="lg:mr-2">
+                <span className="lg:-mr-6">
                   <Stamp tone="ok" animate delayMs={500} rotate={3} label={`Outcome: ${data.outcome ?? data.placement}`}>
                     {data.placement}
                   </Stamp>
