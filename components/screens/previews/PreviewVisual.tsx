@@ -91,6 +91,8 @@ function Operator({ v }: { v: Extract<Visual, { kind: "operator" }> }) {
           <div data-parallax className="absolute -inset-2 transition-transform duration-150 ease-out">
             <Image src={v.photo.src} alt={v.photo.alt} fill sizes="200px" className="object-cover object-[50%_30%]" />
           </div>
+          <div aria-hidden="true" className="absolute inset-0 bg-bg-0/25" />
+          <div aria-hidden="true" className="absolute inset-0 bg-[repeating-linear-gradient(to_bottom,rgb(0_0_0/0.18)_0_1px,transparent_1px_3px)]" />
         ) : (
           <div className="hud-grid flex h-full items-center justify-center">
             <Emblem size={96} />
