@@ -8,6 +8,12 @@ import { z } from "zod";
 const text = z.string();
 const status = z.enum(["ACTIVE", "COMPLETE", "IN PROGRESS", "CLASSIFIED"]);
 
+/** A media slot: a bare path (gets a generic alt) or a path with alt text and an optional caption. */
+export const mediaItemSchema = z.union([
+  text,
+  z.object({ src: text, alt: z.string().min(1), caption: text.optional() }),
+]);
+
 export const linksSchema = z.object({
   email: text,
   github: text,
@@ -26,9 +32,13 @@ export const operatorSchema = z.object({
   location: text,
   timezone: text,
   status: text,
+  /** Term length, places and relocation, shown under the status chip. */
+  availability: text.optional(),
   proofBar: z.array(text),
   bio: text,
   photo: text,
+  /** A second, candid photo (e.g. speaking) shown in About. */
+  fieldPhoto: mediaItemSchema.optional(),
   links: linksSchema,
 });
 
@@ -60,6 +70,8 @@ export const missionSchema = z.object({
   event: text.optional(),
   outcome: text.optional(),
   squad: text.optional(),
+  /** What Angad personally owned on the project. */
+  role: text.optional(),
   teammates: z.array(text).optional(),
   objective: text.optional(),
   stack: z.array(text),
@@ -69,7 +81,7 @@ export const missionSchema = z.object({
   note: text.optional(),
   /** Guidance for whoever edits copy. Never rendered. */
   _editorNote: text.optional(),
-  media: z.array(text).optional(),
+  media: z.array(mediaItemSchema).optional(),
   links: missionLinksSchema.optional(),
 });
 
@@ -92,7 +104,7 @@ export const loadoutSchema = z.object({
   perks: loadoutSlotSchema,
 });
 
-export const certificationSchema = z.object({ name: text, status: text });
+export const certificationSchema = z.object({ name: text, status: text, target: text.optional() });
 
 export const contentSchema = z.object({
   _notes: z.string().optional(),
@@ -113,5 +125,6 @@ export type Operator = z.infer<typeof operatorSchema>;
 export type Mission = z.infer<typeof missionSchema>;
 export type Squad = z.infer<typeof squadSchema>;
 export type ServiceRecordItem = z.infer<typeof serviceRecordSchema>;
+export type MediaItem = z.infer<typeof mediaItemSchema>;
 export type Emblem = z.infer<typeof emblemSchema>;
 export type Loadout = z.infer<typeof loadoutSchema>;
