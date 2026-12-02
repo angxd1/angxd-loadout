@@ -56,8 +56,9 @@ export function MenuItem({
           transition: "transform 120ms var(--ease-out)",
         }}
       />
-      {/* rail tick */}
+      {/* rail tick (primary rows only: the secondary row has no rail) */}
       <span
+        hidden={!primary}
         aria-hidden="true"
         className={`absolute top-1/2 -left-[2px] h-[2px] -translate-y-1/2 ${active ? "w-3.5 bg-accent" : "w-1.5 bg-line-strong"}`}
         style={{ transition: "width 120ms var(--ease-out), background-color 120ms" }}

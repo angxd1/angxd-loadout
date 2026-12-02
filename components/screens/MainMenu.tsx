@@ -153,7 +153,7 @@ export function MainMenu({ entries, name }: { entries: MenuEntry[]; name: string
             {secondary ? (
               <>
                 <hr aria-hidden="true" className="my-6 w-4/5 border-line" />
-                <ul onKeyDown={nav.onKeyDown}>{item(secondary, secondaryIndex)}</ul>
+                <ul onKeyDown={nav.onKeyDown} className="border-l-2 border-transparent">{item(secondary, secondaryIndex)}</ul>
               </>
             ) : null}
           </nav>
