@@ -1,16 +1,18 @@
 /**
- * qa:shots — full-page screenshots of every route at 1440×900 and 390×844
- * against a local production build. Output: qa/screenshots/<milestone>/.
- * Usage: npm run qa:shots [-- m1]   (defaults to $QA_MILESTONE or "m1")
+ * qa:shots — screenshots against a local production build, at 1440×900 and
+ * 390×844. Output: qa/screenshots/<milestone>/.
+ * Usage: npm run qa:shots [-- m2]   (defaults to $QA_MILESTONE or "m2")
  */
 import { spawn } from "node:child_process";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { chromium, type Page } from "@playwright/test";
-import { QA_BASE_URL, QA_PORT, ROUTES, VIEWPORTS } from "./routes";
+import { chromium, type Browser, type BrowserContext, type Page } from "@playwright/test";
+import { BOOTED_KEY, QA_BASE_URL, QA_PORT, VIEWPORTS } from "./routes";
 
-const milestone = process.argv[2] ?? process.env.QA_MILESTONE ?? "m1";
+const milestone = process.argv[2] ?? process.env.QA_MILESTONE ?? "m2";
 const outDir = join(process.cwd(), "qa", "screenshots", milestone);
+
+type Viewport = (typeof VIEWPORTS)[number];
 
 async function waitForServer(url: string, timeoutMs = 60_000) {
   const start = Date.now();
@@ -41,9 +43,39 @@ async function loadLazyImages(page: Page) {
   });
 }
 
-function slug(route: string) {
-  return route === "/" ? "home" : route.replace(/^\//, "").replace(/\//g, "_");
+async function newContext(browser: Browser, vp: Viewport, opts: { booted?: boolean; reduced?: boolean } = {}) {
+  const context = await browser.newContext({
+    viewport: { width: vp.width, height: vp.height },
+    reducedMotion: opts.reduced ? "reduce" : "no-preference",
+    hasTouch: vp.name === "phone",
+    isMobile: vp.name === "phone",
+  });
+  if (opts.booted) {
+    await context.addInitScript((key) => {
+      try {
+        localStorage.setItem(key, "1");
+      } catch {
+        // ignore
+      }
+    }, BOOTED_KEY);
+  }
+  return context;
 }
+
+async function open(context: BrowserContext, path: string) {
+  const page = await context.newPage();
+  await page.goto(`${QA_BASE_URL}${path}`, { waitUntil: "networkidle" });
+  await page.evaluate(() => document.fonts.ready);
+  return page;
+}
+
+async function shot(page: Page, name: string, full = false) {
+  if (full) await loadLazyImages(page);
+  await page.screenshot({ path: join(outDir, `${name}.png`), fullPage: full });
+  console.log(`✓ ${name}`);
+}
+
+const settle = (page: Page, ms = 700) => page.waitForTimeout(ms);
 
 async function main() {
   await mkdir(outDir, { recursive: true });
@@ -51,20 +83,54 @@ async function main() {
   try {
     await waitForServer(`${QA_BASE_URL}/recruiter`);
     const browser = await chromium.launch();
+
     for (const vp of VIEWPORTS) {
-      const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, reducedMotion: "reduce" });
-      const page = await context.newPage();
-      for (const route of ROUTES) {
-        await page.goto(`${QA_BASE_URL}${route}`, { waitUntil: "networkidle" });
-        await page.evaluate(() => document.fonts.ready);
-        const base = join(outDir, `${slug(route)}-${vp.name}-${vp.width}`);
-        await page.screenshot({ path: `${base}-fold.png` });
-        await loadLazyImages(page);
-        await page.screenshot({ path: `${base}-full.png`, fullPage: true });
-        console.log(`✓ ${route} @ ${vp.width}×${vp.height}`);
+      const tag = `${vp.name}-${vp.width}`;
+
+      // Boot, mid-sequence (first visit).
+      const fresh = await newContext(browser, vp);
+      const bootPage = await fresh.newPage();
+      await bootPage.goto(`${QA_BASE_URL}/`, { waitUntil: "commit" });
+      await bootPage.waitForTimeout(700);
+      await shot(bootPage, `boot-${tag}`);
+      await fresh.close();
+
+      const ctx = await newContext(browser, vp, { booted: true });
+      const title = await open(ctx, "/");
+      await settle(title);
+      await shot(title, `title-${tag}`);
+
+      const menu = await open(ctx, "/menu");
+      await settle(menu, 900);
+      await shot(menu, `menu-${tag}`);
+      await shot(menu, `menu-${tag}-full`, true);
+
+      if (vp.name === "desktop") {
+        const items = menu.locator('nav[aria-label="Main menu"] li > a, nav[aria-label="Main menu"] li > button');
+        const names = ["campaign", "squads", "loadout", "barracks", "comms", "intel", "options", "recruiter"];
+        await items.first().focus();
+        for (let i = 1; i < names.length; i++) {
+          await menu.keyboard.press("ArrowDown");
+          await settle(menu, 600);
+          await shot(menu, `menu-${names[i]}-${tag}`);
+        }
+      } else {
+        await menu.getByRole("button", { name: /comms/i }).first().tap();
+        await settle(menu, 600);
+        await shot(menu, `menu-expanded-comms-${tag}`, true);
       }
-      await context.close();
+
+      const recruiter = await open(ctx, "/recruiter");
+      await shot(recruiter, `recruiter-${tag}`);
+      await shot(recruiter, `recruiter-${tag}-full`, true);
+      await ctx.close();
     }
+
+    const reduced = await newContext(browser, VIEWPORTS[0], { reduced: true });
+    const rm = await open(reduced, "/menu");
+    await shot(rm, "menu-reduced-motion-desktop-1440");
+    await reduced.close();
+
     await browser.close();
     console.log(`Screenshots → ${outDir}`);
   } finally {

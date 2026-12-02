@@ -1,8 +1,8 @@
 /** Every page route to screenshot and smoke-test. Update as milestones add screens. */
-export const ROUTES = ["/recruiter"] as const;
+export const ROUTES = ["/", "/menu", "/recruiter"] as const;
 
-/** Routes that redirect, and where to. */
-export const REDIRECTS = [{ from: "/", to: "/recruiter" }] as const;
+/** localStorage flag that marks a returning visitor (skips the boot). */
+export const BOOTED_KEY = "loadout:booted";
 
 export const VIEWPORTS = [
   { name: "desktop", width: 1440, height: 900 },

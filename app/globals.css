@@ -245,7 +245,8 @@ html[data-boot="done"] .boot-overlay {
   100% { opacity: 0; visibility: hidden; }
 }
 .boot-glitch {
-  animation: boot-glitch 66ms steps(2, end) 1650ms both;
+  /* no fill: the RGB split only exists during its two frames */
+  animation: boot-glitch 66ms steps(2, end) 1650ms;
 }
 @keyframes boot-glitch {
   0% { text-shadow: -2px 0 var(--alert), 2px 0 var(--data); transform: translateX(3px); }
