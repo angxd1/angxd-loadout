@@ -11,7 +11,7 @@ import { content, getMissions } from "@/lib/content";
 import { FULL_EXPERIENCE_LIVE } from "@/lib/flags";
 
 export const metadata: Metadata = {
-  title: "Recruiter mode",
+  title: { absolute: `${content.operator.name} — ${content.operator.role}` },
   alternates: { canonical: "/recruiter" },
   openGraph: { url: "/recruiter" },
 };
