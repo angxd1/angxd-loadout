@@ -1,4 +1,5 @@
 import { Frame } from "@/components/hud/Frame";
+import { keepHyphenated } from "@/components/hud/NoBreak";
 import { SectionHeading } from "@/components/hud/SectionHeading";
 import { filled, splitStatus, type Operator } from "@/lib/content";
 import { ContactActions } from "./ContactActions";
@@ -12,7 +13,7 @@ export function ContactSection({ operator, index }: { operator: Operator; index:
         {status ? (
           <>
             <p className="font-display text-[28px] leading-tight font-bold tracking-[0.06em] text-text-0 uppercase sm:text-[32px]">
-              {status.headline}
+              {keepHyphenated(status.headline)}
             </p>
             {status.detail ? <p className="mt-2 text-text-1 capitalize-first">{status.detail}.</p> : null}
           </>
