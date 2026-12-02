@@ -2,6 +2,7 @@ import raw from "@/content/content.json";
 import { contentSchema, type Content, type Mission } from "./schema";
 
 export { isFilled, filled, filledList } from "./isFilled";
+export { splitStatus, shortSchool, placementStamp, displayUrl } from "./derive";
 export type * from "./schema";
 
 /**
