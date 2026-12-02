@@ -40,7 +40,7 @@ export function BootOverlay({ lines, subject }: { lines: string[]; subject: stri
   useEffect(() => {
     const root = document.documentElement;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (replayRequested) {
+    if (replayRequested && !reduced) {
       replayRequested = false;
     } else if (root.dataset.boot === "done" || root.dataset.boot === "skip" || safeGet(STORAGE_KEYS.booted) === "1" || reduced) {
       root.dataset.boot = root.dataset.boot ?? "skip";
