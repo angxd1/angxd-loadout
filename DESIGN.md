@@ -190,7 +190,7 @@ Everything visual is **our own original asset**: SVG emblems, CSS HUD, synthesiz
 
 ### CAMPAIGN (projects)
 - List of missions left; preview right (cover image, codename, one-liner, status stamp, stack chips).
-- Mission order: Dextera (flagship) → Doceo → Data Health Console → MemoLens → OpenClaw on AWS → others.
+- Mission order follows content.json (flagship first).
 - **Mission briefing page** (`/campaign/[slug]`) template:
   - Header: `MISSION 01 — DEXTERA` + real project name + status stamp
   - `// OBJECTIVE` — the problem, 1–2 sentences
