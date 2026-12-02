@@ -199,13 +199,14 @@
     {
       "org": "AWS Student Builder Group (McMaster)",
       "role": "President",
-      "dates": "May 2026 – Present",
+      "dates": "Nov 2025 – Present",
       "location": "Hamilton, ON",
       "status": "ACTIVE",
       "bullets": [
+        "Rose from First-Year Representative and Cloud Engineer (AWS Cloud Club, Nov 2025) to chapter President in six months (May 2026)",
         "Lead the chapter and a 10-member executive team across Technical, Events, Finance and Socials",
         "Set the term roadmap of workshops, cloud labs and project nights on AWS",
-        "Designed and delivered the OpenClaw workshop: build a local AI note-taker, then deploy an AI agent to AWS EC2 and connect it to Discord"
+        "Designed and delivered the OpenClaw workshop for 16 students: build a local AI note-taker, then deploy an AI agent to AWS EC2 and connect it to Discord"
       ]
     },
     {
