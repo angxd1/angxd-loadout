@@ -119,7 +119,7 @@ export function HudChrome({ name, role, timezone, city, buildLabel, tickerLines,
           </span>
           <span className="flex items-center justify-end gap-2 text-text-2">
             {timezone ? <HudClock timezone={timezone} city={city} /> : null}
-            <span>· {buildLabel}</span>
+            <span className="normal-case">· {buildLabel}</span>
           </span>
         </div>
         <div className="flex h-8 items-center justify-center border-t border-line px-6">

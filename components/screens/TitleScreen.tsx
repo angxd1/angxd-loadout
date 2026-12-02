@@ -86,7 +86,7 @@ export function TitleScreen({ name, callsign, roleLine, status, timezone, city, 
       </main>
 
       <footer className="flex flex-col gap-2 px-4 pb-4 font-mono text-[11px] tracking-[0.08em] text-text-2 uppercase md:grid md:grid-cols-[1fr_auto_1fr] md:items-center md:px-8 md:pb-5">
-        <span className="hidden md:inline">{buildLabel}</span>
+        <span className="hidden normal-case md:inline">{buildLabel}</span>
         <Disclaimer className="normal-case" />
         <span className="hidden justify-self-end md:inline">{timezone ? <HudClock timezone={timezone} city={city} /> : null}</span>
       </footer>
