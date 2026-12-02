@@ -58,9 +58,11 @@ export function rememberMission(slug: string): void {
   lastMission = slug;
 }
 
-/** Read once: returns the remembered slug and clears it. */
-export function takeLastMission(): string | null {
-  const s = lastMission;
+/** The mission the visitor last backed out of (null if none). */
+export function peekLastMission(): string | null {
+  return lastMission;
+}
+
+export function clearLastMission(): void {
   lastMission = null;
-  return s;
 }
