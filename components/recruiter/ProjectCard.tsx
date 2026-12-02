@@ -16,7 +16,10 @@ const LINKS = [
 function ProjectLinks({ mission, squad }: { mission: Mission; squad?: string }) {
   const links = LINKS.flatMap(([key, label]) => {
     const href = mission.links?.[key];
-    return filled(href) ? [{ key, label, href }] : [];
+    if (!filled(href)) return [];
+    // A demo hosted on a video site is a recording, not a live app.
+    const isVideo = key === "demo" && /(youtube\.com|youtu\.be|vimeo\.com|loom\.com)/i.test(href);
+    return [{ key, label: isVideo ? "Demo video" : label, href }];
   });
   if (links.length === 0 && !squad) return null;
   return (
