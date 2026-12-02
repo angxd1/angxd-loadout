@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { BOOTED_KEY, ROUTES } from "./routes";
+import content from "../content/content.json";
+import { BOOTED_KEY, MISSION_SLUGS, ROUTES } from "./routes";
 
 const PRODUCTION = "https://angad-portfolio1.vercel.app";
 
@@ -276,5 +277,155 @@ test.describe("boot → title → menu", () => {
   test("recruiter mode links back to the full experience", async ({ page }) => {
     await page.goto("/recruiter");
     await expect(page.getByRole("link", { name: /full experience/i })).toHaveAttribute("href", "/");
+  });
+});
+
+/** Editor-only notes must never reach a page. */
+const EDITOR_NOTES = content.missions.map((m) => (m as { _editorNote?: string })._editorNote).filter((n): n is string => !!n);
+
+/** Wait until a briefing's keyboard handler is live. */
+async function briefingReady(page: Page, slug: string) {
+  await page.locator(`html[data-briefing="${slug}"]`).waitFor({ state: "attached" });
+}
+
+async function layoutShift(page: Page): Promise<number> {
+  return page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        let total = 0;
+        new PerformanceObserver((list) => {
+          for (const e of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) {
+            if (!e.hadRecentInput) total += e.value;
+          }
+        }).observe({ type: "layout-shift", buffered: true });
+        setTimeout(() => resolve(total), 100);
+      }),
+  );
+}
+
+test.describe("campaign", () => {
+  test("no editor note leaks into any route's HTML", async ({ request }) => {
+    for (const route of ROUTES) {
+      const html = await (await request.get(route)).text();
+      for (const note of EDITOR_NOTES) expect(html, `${route} leaks an editor note`).not.toContain(note.slice(0, 40));
+    }
+  });
+
+  test("menu CAMPAIGN routes to /campaign", async ({ page }) => {
+    await page.goto("/menu");
+    await expect(page.getByRole("navigation", { name: "Main menu" }).getByRole("link", { name: /campaign/i })).toHaveAttribute("href", "/campaign");
+  });
+
+  test("unknown mission is a 404", async ({ request }) => {
+    expect((await request.get("/campaign/not-a-mission")).status()).toBe(404);
+  });
+
+  test("list keyboard: arrows wrap, Enter opens the briefing, Esc returns to the menu", async ({ page }) => {
+    await page.goto("/campaign");
+    const rows = page.getByRole("navigation", { name: "Missions" }).locator("li > a");
+    await expect(rows).toHaveCount(MISSION_SLUGS.length);
+    await rows.first().focus();
+    for (let i = 0; i < MISSION_SLUGS.length; i++) await page.keyboard.press("ArrowDown");
+    await expect(rows.first()).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await expect(rows.last()).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(new RegExp(`/campaign/${MISSION_SLUGS.at(-1)}$`));
+    await briefingReady(page, MISSION_SLUGS.at(-1)!);
+    await page.keyboard.press("Escape");
+    await expect(page).toHaveURL(/\/campaign$/);
+    await expect(rows.last()).toBeFocused(); // back to the same mission
+    await page.keyboard.press("Escape");
+    await expect(page).toHaveURL(/\/menu$/);
+  });
+
+  test("briefing keys: ] / → next, [ / ← prev, and both wrap", async ({ page }) => {
+    const first = MISSION_SLUGS[0]!;
+    const last = MISSION_SLUGS.at(-1)!;
+    await page.goto(`/campaign/${first}`);
+    await briefingReady(page, first);
+    await page.keyboard.press("BracketLeft");
+    await expect(page).toHaveURL(new RegExp(`/campaign/${last}$`));
+    await briefingReady(page, last);
+    await page.keyboard.press("BracketRight");
+    await expect(page).toHaveURL(new RegExp(`/campaign/${first}$`));
+    await briefingReady(page, first);
+    await page.keyboard.press("ArrowRight");
+    await expect(page).toHaveURL(new RegExp(`/campaign/${MISSION_SLUGS[1]}$`));
+    await briefingReady(page, MISSION_SLUGS[1]!);
+    await page.keyboard.press("ArrowLeft");
+    await expect(page).toHaveURL(new RegExp(`/campaign/${first}$`));
+    await briefingReady(page, first);
+    await expect(page.locator("#briefing-title")).toBeFocused();
+  });
+
+  test("Dextera states it's a hackathon prototype in the first screen", async ({ browser }) => {
+    for (const viewport of [
+      { width: 1440, height: 900 },
+      { width: 390, height: 844 },
+    ]) {
+      const context = await browser.newContext({ viewport });
+      const page = await context.newPage();
+      await page.goto("/campaign/dextera");
+      const note = page.getByRole("note").filter({ hasText: "Hackathon prototype — not deployed with real patients." });
+      const box = await note.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.y).toBeLessThan(viewport.height * (viewport.width < 768 ? 1.5 : 1));
+      await context.close();
+    }
+  });
+
+  test("briefings hide what content.json leaves empty", async ({ page }) => {
+    await page.goto("/campaign/leveldub");
+    await expect(page.getByRole("heading", { name: /debrief/i })).toHaveCount(0);
+    await page.goto("/campaign/memolens");
+    await expect(page.locator("dt", { hasText: /^outcome$/i })).toHaveCount(0);
+    await page.goto("/campaign/doceo");
+    await expect(page.getByLabel(/^outcome:/i)).toHaveCount(0);
+    await expect(page.locator("body")).not.toContainText(/\b(1st|2nd|3rd|winner|award)\b/i);
+  });
+
+  test("external briefing links open safely in a new tab", async ({ page }) => {
+    for (const slug of MISSION_SLUGS) {
+      await page.goto(`/campaign/${slug}`);
+      for (const a of await page.locator("main a[href^='http']").all()) {
+        await expect(a).toHaveAttribute("target", "_blank");
+        await expect(a).toHaveAttribute("rel", /noopener/);
+      }
+    }
+  });
+
+  test("Dextera metadata: production og:url, mission share card, note in description", async ({ page, request }) => {
+    await page.goto("/campaign/dextera");
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", `${PRODUCTION}/campaign/dextera`);
+    const og = await page.locator('meta[property="og:image"]').getAttribute("content");
+    expect(og).toMatch(new RegExp(`^${PRODUCTION}/campaign/dextera/opengraph-image`));
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /Hackathon prototype/);
+    const img = await request.get(new URL(og!).pathname);
+    expect(img.status()).toBe(200);
+    expect(img.headers()["content-type"]).toContain("image/png");
+  });
+
+  test("sitemap lists every briefing", async ({ request }) => {
+    const res = await request.get("/sitemap.xml");
+    expect(res.status()).toBe(200);
+    const xml = await res.text();
+    for (const slug of MISSION_SLUGS) expect(xml).toContain(`${PRODUCTION}/campaign/${slug}`);
+  });
+
+  test("no layout shift on a direct briefing load", async ({ page }) => {
+    await page.goto("/campaign/dextera", { waitUntil: "networkidle" });
+    await page.waitForTimeout(900);
+    expect(await layoutShift(page)).toBeLessThan(0.01);
+  });
+
+  test("with JS off, every mission is a real link", async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto("/campaign");
+    for (const slug of MISSION_SLUGS) {
+      await expect(page.getByRole("navigation", { name: "Missions" }).locator(`a[href="/campaign/${slug}"]`)).toHaveCount(1);
+    }
+    await context.close();
   });
 });
