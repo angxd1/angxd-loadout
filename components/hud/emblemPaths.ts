@@ -1,0 +1,17 @@
+/**
+ * Geometry for the original ANGXD emblem (viewBox 0 0 64 64):
+ * a chamfered square (TL + BR, matching <Frame>), two nested upward
+ * chevrons, and an "AS" monogram drawn as strokes (no font needed).
+ * Shared by the React component, the favicon and the OG image.
+ */
+export const EMBLEM = {
+  frame: "M14 4 H60 V50 L50 60 H4 V14 Z",
+  chevronUpper: "M20 25 L32 14 L44 25",
+  chevronLower: "M20 34 L32 23 L44 34",
+  monogramA: "M21 53 L26 41 L31 53 M23 49 H29",
+  monogramS:
+    "M43 42.5 Q42.5 41 40 41 H38 Q35 41 35 44 Q35 47 38 47 H40 Q43 47 43 50 Q43 53 40 53 H38 Q35.5 53 35 51.5",
+  /** Compact mark for 16–32px: frame + bigger chevrons only. */
+  markChevronUpper: "M16 31 L32 17 L48 31",
+  markChevronLower: "M16 45 L32 31 L48 45",
+} as const;
