@@ -112,6 +112,16 @@ html {
   background-size: 16px 16px;
 }
 
+/* StatBar segment: switches from --line to --data when its turn comes. */
+@keyframes stat-seg {
+  from { background-color: var(--line); }
+  to { background-color: rgb(92 225 230 / 0.85); }
+}
+.stat-seg-on {
+  background-color: rgb(92 225 230 / 0.85);
+  animation: stat-seg 1ms steps(1, end) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
