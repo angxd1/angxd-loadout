@@ -78,7 +78,7 @@ for (const route of ROUTES) {
 test("recruiter mode shows name, role and a working resume link", async ({ page, request }) => {
   await page.goto("/recruiter");
   await expect(page.getByRole("heading", { level: 1, name: "Angad Singh" })).toBeVisible();
-  await expect(page.getByText("Backend & Cloud Developer", { exact: false }).first()).toBeVisible();
+  await expect(page.getByText("Full-Stack & Cloud Developer", { exact: false }).first()).toBeVisible();
   const resume = page.getByRole("link", { name: /resume/i }).first();
   await expect(resume).toBeVisible();
   const href = await resume.getAttribute("href");
