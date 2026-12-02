@@ -7,7 +7,7 @@ export const FULL_EXPERIENCE_LIVE = true;
  * a dead end or a "coming soon" page. Flip a flag when the screen lands.
  */
 export const SCREEN_LIVE = {
-  campaign: false,
+  campaign: true,
   squads: false,
   loadout: false,
   barracks: false,
