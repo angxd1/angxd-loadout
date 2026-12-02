@@ -1,0 +1,97 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+
+type MenuNavOptions = {
+  count: number;
+  initial?: number;
+  /** Called when the active index changes by keyboard or pointer. */
+  onMove?: (index: number) => void;
+  onSelect?: (index: number) => void;
+  onBack?: () => void;
+};
+
+function isTextField(el: EventTarget | null): boolean {
+  if (!(el instanceof HTMLElement)) return false;
+  return el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName);
+}
+
+/**
+ * Keyboard model for vertical menus (DESIGN.md §12): ↑↓ / W S with wrap,
+ * Home/End, Enter/Space select, Esc/Backspace back. Roving tabindex: only the
+ * active item is in the tab order, and DOM focus follows the active index.
+ */
+export function useMenuNav({ count, initial = 0, onMove, onSelect, onBack }: MenuNavOptions) {
+  const [active, setActive] = useState(initial);
+  const refs = useRef<(HTMLElement | null)[]>([]);
+
+  const move = useCallback(
+    (index: number, focus = true) => {
+      if (count === 0) return;
+      const next = ((index % count) + count) % count;
+      setActive((prev) => {
+        if (prev !== next) onMove?.(next);
+        return next;
+      });
+      if (focus) refs.current[next]?.focus({ preventScroll: false });
+    },
+    [count, onMove],
+  );
+
+  const onKeyDown = useCallback(
+    (e: KeyboardEvent<HTMLElement>) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      switch (e.key) {
+        case "ArrowDown":
+        case "s":
+        case "S":
+          e.preventDefault();
+          move(active + 1);
+          break;
+        case "ArrowUp":
+        case "w":
+        case "W":
+          e.preventDefault();
+          move(active - 1);
+          break;
+        case "Home":
+          e.preventDefault();
+          move(0);
+          break;
+        case "End":
+          e.preventDefault();
+          move(count - 1);
+          break;
+        case "Enter":
+        case " ":
+          e.preventDefault();
+          onSelect?.(active);
+          break;
+      }
+    },
+    [active, count, move, onSelect],
+  );
+
+  // Esc / Backspace go back from anywhere on the screen (not while typing).
+  useEffect(() => {
+    if (!onBack) return;
+    const handler = (e: globalThis.KeyboardEvent) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === "Escape" || (e.key === "Backspace" && !isTextField(e.target))) {
+        e.preventDefault();
+        onBack();
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [onBack]);
+
+  const register = useCallback(
+    (index: number) => (el: HTMLElement | null) => {
+      refs.current[index] = el;
+    },
+    [],
+  );
+
+  return { active, move, onKeyDown, register, focusItem: (i: number) => refs.current[i]?.focus() };
+}
