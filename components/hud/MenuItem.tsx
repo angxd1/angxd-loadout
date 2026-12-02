@@ -94,7 +94,7 @@ export function MenuItem({
         <span className={`shrink-0 font-mono text-xs font-medium tracking-[0.08em] uppercase ${active ? "text-text-1" : "text-text-2"}`}>
           <span className="sr-only">: </span>
           {plain}
-          {external ? <span aria-hidden="true"> ↗</span> : null}
+          {external ? <span aria-hidden="true" className={expanded !== undefined ? "hidden" : undefined}> ↗</span> : null}
           {expanded !== undefined ? (
             <span aria-hidden="true" className="ml-2 inline-block w-3 text-text-2">
               {expanded ? "▾" : "▸"}
@@ -106,7 +106,8 @@ export function MenuItem({
     </>
   );
 
-  const className = `relative flex w-full items-center text-left outline-offset-[3px] ${primary ? "h-14" : "h-12"}`;
+  // Focus is shown by the amber bar + brackets (DESIGN.md §12), so the generic outline is replaced, not dropped.
+  const className = `relative flex w-full items-center text-left focus-visible:outline-none ${primary ? "h-14" : "h-12"}`;
   const common = {
     className,
     tabIndex: tabbable ? 0 : -1,
