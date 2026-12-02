@@ -74,6 +74,21 @@ export function useMenuNav({ count, initial = 0, onMove, onSelect, onBack }: Men
     [active, count, move, onSelect],
   );
 
+  // On a direct load nothing is focused yet: let ↑↓ / W S pick up the menu from the page body.
+  useEffect(() => {
+    const handler = (e: globalThis.KeyboardEvent) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (document.activeElement && document.activeElement !== document.body) return;
+      const down = e.key === "ArrowDown" || e.key === "s" || e.key === "S";
+      const up = e.key === "ArrowUp" || e.key === "w" || e.key === "W";
+      if (!down && !up) return;
+      e.preventDefault();
+      move(activeRef.current + (down ? 1 : -1));
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [move]);
+
   // Esc / Backspace go back from anywhere on the screen (not while typing).
   useEffect(() => {
     if (!onBack) return;
