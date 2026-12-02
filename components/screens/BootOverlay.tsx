@@ -47,8 +47,11 @@ export function BootOverlay({ lines, subject }: { lines: string[]; subject: stri
     }
 
     const skip = (e: Event) => {
-      e.preventDefault();
-      e.stopPropagation();
+      // Tab still moves focus; every other key/tap is swallowed so it doesn't also deploy.
+      if (!(e instanceof KeyboardEvent && e.key === "Tab")) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
       finish();
       cleanup();
     };
