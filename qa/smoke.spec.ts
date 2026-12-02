@@ -179,6 +179,7 @@ test.describe("boot → title → menu", () => {
   test("Enter on the title deploys to the menu with the first item focused", async ({ page }) => {
     await asReturningVisitor(page);
     await page.goto("/");
+    await page.locator("html[data-ready]").waitFor({ state: "attached" });
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/menu$/);
     await expect(page.getByRole("navigation", { name: "Main menu" }).getByRole("link").first()).toBeFocused();
@@ -228,6 +229,49 @@ test.describe("boot → title → menu", () => {
       await context.close();
     });
   }
+
+  test("with JS off, the boot clears and RECRUITER MODE is clickable on /", async ({ browser }) => {
+    for (const viewport of [
+      { width: 1440, height: 900 },
+      { width: 390, height: 844 },
+    ]) {
+      const context = await browser.newContext({ javaScriptEnabled: false, viewport });
+      const page = await context.newPage();
+      await page.goto("/");
+      await page.waitForTimeout(2000);
+      await page.getByRole("link", { name: /recruiter mode/i }).first().click({ timeout: 2000 });
+      await expect(page).toHaveURL(/\/recruiter$/);
+      await context.close();
+    }
+  });
+
+  test("with JS off, /menu still lists every section as a link", async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto("/menu");
+    const nav = page.getByRole("navigation", { name: "Main menu" });
+    await expect(nav.getByRole("link", { name: /campaign/i })).toHaveAttribute("href", /\/recruiter#projects-section|\/campaign/);
+    await expect(nav.getByRole("link", { name: /recruiter mode/i })).toHaveAttribute("href", "/recruiter");
+    await context.close();
+  });
+
+  test("no layout shift on a direct /menu load", async ({ page }) => {
+    await page.goto("/menu", { waitUntil: "networkidle" });
+    await page.waitForTimeout(500);
+    const cls = await page.evaluate(
+      () =>
+        new Promise<number>((resolve) => {
+          let total = 0;
+          new PerformanceObserver((list) => {
+            for (const e of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) {
+              if (!e.hadRecentInput) total += e.value;
+            }
+          }).observe({ type: "layout-shift", buffered: true });
+          setTimeout(() => resolve(total), 100);
+        }),
+    );
+    expect(cls).toBeLessThan(0.01);
+  });
 
   test("recruiter mode links back to the full experience", async ({ page }) => {
     await page.goto("/recruiter");
