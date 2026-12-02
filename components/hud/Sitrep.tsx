@@ -10,7 +10,7 @@ export function Sitrep({ cells, className = "" }: { cells: SitrepCell[]; classNa
       {cells.map((c, i) => (
         <div
           key={c.key}
-          className={`flex flex-col justify-center gap-2 border-line py-3 md:border-b-0 md:px-6 md:py-0 md:first:pl-0 ${
+          className={`flex flex-col justify-start gap-2 border-line md:justify-center py-3 md:border-b-0 md:px-6 md:py-0 md:first:pl-0 ${
             i < cells.length - 1 ? "md:border-r" : ""
           } ${i % 2 === 0 ? "pr-3" : "pl-3"} ${cells.length % 2 === 1 && i === cells.length - 1 ? "col-span-2 pl-0" : ""} ${
             i < cells.length - (cells.length % 2 === 0 ? 2 : 1) ? "border-b" : ""
