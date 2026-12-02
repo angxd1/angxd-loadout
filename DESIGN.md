@@ -37,7 +37,7 @@ Rule: **the callsign is flavour; the real name and role are information.** Never
 [ MAIN MENU ]
    ├─ CAMPAIGN        → projects as missions          (/campaign, /campaign/[slug])
    ├─ SQUADS          → experience & teams            (/squads)
-   ├─ CREATE-A-CLASS  → skills as a loadout           (/loadout)
+   ├─ LOADOUT         → skills as a loadout           (/loadout)
    ├─ BARRACKS        → about, stats, emblems, story  (/barracks)
    ├─ COMMS           → contact + guestbook "lobby"   (/comms)
    ├─ INTEL           → resume PDF viewer/download    (/intel)
@@ -54,7 +54,7 @@ Rule: **the callsign is flavour; the real name and role are information.** Never
 ### Persistent HUD (on every Loadout screen after title)
 - **Top-left:** `ANGXD` emblem + `ANGAD SINGH — FULL-STACK & CLOUD`
 - **Top-right:** `RECRUITER MODE` · sound toggle · `ESC BACK`
-- **Bottom-left:** connection status `● CONNECTED` + `PLAYERS ONLINE: n` (live from backend in M5; hide gracefully until then)
+- **Bottom-left:** screen code (`SCR-01 // MAIN MENU`) until M5; then connection status `● CONNECTED` + `PLAYERS ONLINE: n` (live from backend; never faked)
 - **Bottom-right:** local time `HAMILTON 03:12 EST` · build hash `v0.3.1 · a1b2c3d`
 - **Bottom-center:** control hints: `↑↓ NAVIGATE   ENTER SELECT   ESC BACK` (switch to tap hints on touch devices)
 
@@ -178,7 +178,7 @@ Rules
 
 ## 10. Black Ops 2 — what we take and what we never take
 
-**Take (the feel):** dark tactical menus, left-aligned stacked menu items, side preview panel, corner brackets and HUD framing, mono data readouts, segmented bars, mission briefing structure, "create-a-class" loadout metaphor, prestige/emblem metaphor, lobby/"players online" metaphor, snappy menu sounds, brief glitchy transitions.
+**Take (the feel):** dark tactical menus, left-aligned stacked menu items, side preview panel, corner brackets and HUD framing, mono data readouts, segmented bars, mission briefing structure, loadout metaphor (menu label is LOADOUT, never the franchise feature name), prestige/emblem metaphor, lobby/"players online" metaphor, snappy menu sounds, brief glitchy transitions.
 
 **Never take:** any Activision / Treyarch / Call of Duty / Black Ops name, logo or wordmark; screenshots, textures, icons, emblems, maps, weapon names or renders from the game; its fonts or look-alike title lettering; its music or sound effects; its exact menu labels as a set or exact layouts traced from screenshots. No text implying affiliation. Footer disclaimer: *"Original design inspired by early-2010s shooter menus. Not affiliated with any game publisher."*
 
@@ -207,7 +207,7 @@ Everything visual is **our own original asset**: SVG emblems, CSS HUD, synthesiz
 ### SQUADS (experience)
 - Each role = a "squad card": org, role, dates, location, 2–3 bullets, `ACTIVE` or `COMPLETE` tag.
 
-### CREATE-A-CLASS (skills)
+### LOADOUT (skills)
 - Layout like a loadout screen with **our own slot names**: `PRIMARY` (main languages), `SECONDARY` (frameworks), `CLOUD SUPPORT` (AWS/Azure/Docker), `TACTICAL` (data/AI tools), `PERKS` (soft skills: leading workshops, presenting to 100+, running a business).
 - Selecting a skill shows where it was used (links back to missions/squads). No fake percentage ratings for languages — show "used in N missions" instead.
 

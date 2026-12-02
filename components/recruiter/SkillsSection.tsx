@@ -4,7 +4,7 @@ import { Label } from "@/components/hud/Label";
 import { SectionHeading } from "@/components/hud/SectionHeading";
 import { filled, filledList, type Content } from "@/lib/content";
 
-/** Our own slot names (DESIGN.md §11 CREATE-A-CLASS), paired with plain labels from content. */
+/** Our own slot names (DESIGN.md §11 LOADOUT), paired with plain labels from content. */
 const SLOTS = [
   ["primary", "Primary"],
   ["secondary", "Secondary"],
