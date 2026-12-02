@@ -52,10 +52,11 @@ export function ScreenTransitionProvider({ children }: { children: ReactNode }) 
     window.setTimeout(() => {
       go();
       setPhase("out");
+      // The new screen is live once we've navigated; the wipe-out is visual only.
+      busy.current = false;
     }, GLITCH_MS + WIPE_IN_MS);
     window.setTimeout(() => {
-      setPhase("idle");
-      busy.current = false;
+      setPhase((p) => (p === "out" ? "idle" : p));
     }, GLITCH_MS + WIPE_IN_MS + WIPE_OUT_MS);
   }, []);
 
