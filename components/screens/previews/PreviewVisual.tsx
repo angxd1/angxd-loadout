@@ -32,7 +32,7 @@ function PhotoBand({ v }: { v: Extract<Visual, { kind: "photo" }> }) {
       ) : null}
       {v.stamp ? (
         <span
-          className="absolute top-4 right-4 bg-bg-0/70"
+          className="absolute top-4 right-4"
           onAnimationEnd={() => {
             if (!stampPlayed) {
               stampPlayed = true;
@@ -40,7 +40,7 @@ function PhotoBand({ v }: { v: Extract<Visual, { kind: "photo" }> }) {
             }
           }}
         >
-          <Stamp animate label={`Result: ${v.stamp}`}>
+          <Stamp animate tone="ok" label={`Result: ${v.stamp}`}>
             {v.stamp}
           </Stamp>
         </span>

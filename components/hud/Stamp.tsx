@@ -20,7 +20,7 @@ export function Stamp({ children, label, tone = "ok", animate = false }: StampPr
   return (
     <span
       aria-label={label}
-      className={`inline-block -rotate-[4deg] border-2 px-2 py-1 font-mono text-xs font-medium tracking-[0.08em] uppercase ${TONES[tone]} ${
+      className={`inline-block -rotate-[4deg] border-2 bg-bg-0/70 px-2 py-1 font-mono text-xs font-medium tracking-[0.08em] uppercase ${TONES[tone]} ${
         animate ? "stamp-land" : ""
       }`}
     >
