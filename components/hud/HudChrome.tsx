@@ -76,7 +76,7 @@ export function HudChrome({ name, role, timezone, city, buildLabel, tickerLines,
                 {name}
               </span>
               {role ? (
-                <span className="block truncate font-mono text-[11px] leading-tight font-medium tracking-[0.08em] text-text-2 uppercase">
+                <span className="line-clamp-2 block font-mono text-[11px] leading-tight font-medium tracking-[0.08em] text-text-2 uppercase md:truncate">
                   {role}
                 </span>
               ) : null}
