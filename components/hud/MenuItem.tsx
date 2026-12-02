@@ -63,7 +63,7 @@ export function MenuItem({
         style={{ transition: "width 120ms var(--ease-out), background-color 120ms" }}
       />
       <span
-        className="relative flex min-w-0 flex-1 items-center gap-3 pr-4 pl-6"
+        className="relative flex min-w-0 flex-1 items-baseline gap-3 pr-4 pl-6"
         style={{ transform: active ? "translateX(8px)" : "none", transition: "transform 120ms var(--ease-out)" }}
       >
         {index ? (
@@ -89,7 +89,7 @@ export function MenuItem({
         </span>
         <span
           aria-hidden="true"
-          className={`min-w-4 flex-1 translate-y-[-4px] self-end border-b border-dotted ${active ? "border-line-strong" : "border-line"}`}
+          className={`mb-[3px] h-px min-w-4 flex-1 self-baseline border-b border-dotted ${active ? "border-line-strong" : "border-line"}`}
         />
         <span className={`shrink-0 font-mono text-xs font-medium tracking-[0.08em] uppercase ${active ? "text-text-1" : "text-text-2"}`}>
           <span className="sr-only">: </span>
