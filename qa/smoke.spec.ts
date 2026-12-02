@@ -419,6 +419,47 @@ test.describe("campaign", () => {
     expect(await layoutShift(page)).toBeLessThan(0.01);
   });
 
+  test("reduced motion shows the briefing header immediately", async ({ browser }) => {
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await context.newPage();
+    await page.goto("/campaign/dextera", { waitUntil: "domcontentloaded" });
+    const opacity = await page.getByRole("note").evaluate((el) => getComputedStyle(el).opacity);
+    expect(Number(opacity)).toBe(1);
+    await context.close();
+  });
+
+  test("mission-nav links show a visible focus ring at 390 and 1440", async ({ browser }) => {
+    for (const viewport of [
+      { width: 1440, height: 900 },
+      { width: 390, height: 844 },
+    ]) {
+      const context = await browser.newContext({ viewport });
+      const page = await context.newPage();
+      await page.goto("/campaign/dextera");
+      const links = page.getByRole("navigation", { name: "Mission navigation" }).getByRole("link");
+      for (const link of await links.all()) {
+        if (!(await link.isVisible())) continue;
+        await link.focus();
+        await page.waitForTimeout(200);
+        const ring = await link.evaluate((el) => {
+          const cs = getComputedStyle(el);
+          // PREV/NEXT zones replace the outline with an amber sweep + brackets.
+          const sweep = el.querySelector(".bg-accent-dim");
+          const swept = sweep ? new DOMMatrix(getComputedStyle(sweep).transform).a > 0.9 : false;
+          return { style: cs.outlineStyle, width: parseFloat(cs.outlineWidth), offset: parseFloat(cs.outlineOffset), swept };
+        });
+        if (ring.style === "none") {
+          expect(ring.swept).toBe(true);
+        } else {
+          expect(ring.width).toBeGreaterThan(0);
+          // Rings on clipped (chamfered) frames must sit inside the element to stay visible.
+          expect(ring.offset).toBeLessThanOrEqual(3);
+        }
+      }
+      await context.close();
+    }
+  });
+
   test("with JS off, every mission is a real link", async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
