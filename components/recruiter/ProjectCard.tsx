@@ -116,16 +116,26 @@ export function ProjectCard({ mission, figure, flagship = false }: { mission: Mi
   // When the visual falls back to stack chips, don't repeat them under the title.
   const chipsInVisual = media.length === 0 && nodes.length === 0;
   const stamp = placementStamp(mission.outcome);
-  const codeline = [mission.codename, mission.event, mission.status === "COMPLETE" ? undefined : mission.status]
-    .filter(filled)
-    .join(" · ");
+  const codeline = [mission.codename, mission.event].filter(filled).join(" · ");
+  const unfinished = mission.status === "IN PROGRESS" ? mission.status : undefined;
   const execution = filledList(mission.execution).slice(0, 3);
   const headingId = `mission-${mission.slug}`;
 
   const body = (
     <div>
       <div className="flex items-start justify-between gap-4">
-        {codeline ? <Label>{codeline}</Label> : <span />}
+        {codeline || unfinished ? (
+          <p className="flex flex-wrap gap-x-3 gap-y-1">
+            {codeline ? <Label>{codeline}</Label> : null}
+            {unfinished ? (
+              <Label tone="accent" className="whitespace-nowrap">
+                {`[ ${unfinished} ]`}
+              </Label>
+            ) : null}
+          </p>
+        ) : (
+          <span />
+        )}
         {flagship && stamp ? <Stamp label={`Outcome: ${mission.outcome}`}>{stamp}</Stamp> : null}
       </div>
       <h3
