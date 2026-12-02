@@ -46,12 +46,11 @@ Base questions for Angad. The content-auditor turns the ones that still apply in
 28. Any other project worth adding?
 
 ## Squads (experience)
-29. **COMPSCI 2CO3 volunteer TA:** start date (and end date if finished).
-30. **AWS Cloud Club (Nov 2025 – May 2026)** appeared on your old site: what was your role? Separate entry, or fold into AWS SBG (dates overlap in May 2026)?
-31. **Blueprint McMaster:** anything you can share about what you've built so far (no confidential details)?
-32. **CloudSynApps:** anything technical you built or prototyped beyond the research and briefing?
+29. **AWS Cloud Club (Nov 2025 – May 2026)** appeared on your old site: what was your role? Separate entry, or fold into AWS SBG (dates overlap in May 2026)?
+30. **Blueprint McMaster:** anything you can share about what you've built so far (no confidential details)?
+31. **CloudSynApps:** anything technical you built or prototyped beyond the research and briefing?
 
 ## Links & housekeeping
-33. **GitHub email:** which email is on your GitHub account (so commits count)?
-34. **Old portfolio repo:** name/link, so it can be archived after the new site takes over.
-35. **Resume:** the site uses a web copy without your phone number. Send a new PDF whenever your resume changes.
+32. **GitHub email:** which email is on your GitHub account (so commits count)?
+33. **Old portfolio repo:** name/link, so it can be archived after the new site takes over.
+34. **Resume:** the site uses a web copy without your phone number. Send a new PDF whenever your resume changes.
