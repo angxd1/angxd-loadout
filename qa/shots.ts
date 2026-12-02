@@ -70,7 +70,11 @@ async function open(context: BrowserContext, path: string) {
 }
 
 async function shot(page: Page, name: string, full = false) {
-  if (full) await loadLazyImages(page);
+  if (full) {
+    await loadLazyImages(page);
+    // Let entrance animations (fade-ins, stamps) finish before stitching a full page.
+    await page.waitForTimeout(800);
+  }
   await page.screenshot({ path: join(outDir, `${name}.png`), fullPage: full });
   console.log(`✓ ${name}`);
 }
@@ -140,6 +144,15 @@ async function main() {
           await settle(campaign, 500);
           await shot(campaign, `campaign-expanded-doceo-${tag}`, true);
         }
+      }
+
+      // Long-title clearance at the narrowest desktop width.
+      if (vp.name === "desktop") {
+        const narrow = await browser.newContext({ viewport: { width: 1024, height: 768 }, reducedMotion: "reduce" });
+        await narrow.addInitScript((key) => localStorage.setItem(key, "1"), BOOTED_KEY);
+        const dhc = await open(narrow, "/campaign/data-health-console");
+        await shot(dhc, "briefing-data-health-console-desktop-1024");
+        await narrow.close();
       }
 
       // Briefings
