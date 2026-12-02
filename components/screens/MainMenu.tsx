@@ -114,7 +114,7 @@ export function MainMenu({ entries, name, status }: { entries: MenuEntry[]; name
           label={entry.label}
           plain={entry.plain}
           href={href}
-          external={entry.action.type === "open" || entry.id === "recruiter"}
+          external={entry.action.type === "open"}
           active={isActive}
           variant={entry.id === "recruiter" ? "secondary" : "primary"}
           descriptionId={`menu-desc-${entry.id}`}
