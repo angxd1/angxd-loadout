@@ -1,6 +1,6 @@
 "use client";
 
-import type { MouseEvent, Ref } from "react";
+import type { MouseEvent, PointerEvent, ReactNode, Ref } from "react";
 import { Brackets } from "./Brackets";
 
 type MenuItemProps = {
@@ -21,6 +21,12 @@ type MenuItemProps = {
   /** Accordion header mode (phone). */
   expanded?: boolean;
   controls?: string;
+  /** Replaces the plain tag visually (e.g. a status glyph); `plain` stays as sr-only text. */
+  tag?: ReactNode;
+  /** "mission" = smaller label for long project names. */
+  labelSize?: "menu" | "mission";
+  /** Hide the › chevron slot below 768px (the bar + brackets carry the state). */
+  hideChevronOnPhone?: boolean;
 };
 
 /**
@@ -43,6 +49,9 @@ export function MenuItem({
   onSelect,
   expanded,
   controls,
+  tag,
+  labelSize = "menu",
+  hideChevronOnPhone = false,
 }: MenuItemProps) {
   const primary = variant === "primary";
   const body = (
@@ -76,14 +85,18 @@ export function MenuItem({
         )}
         <span
           aria-hidden="true"
-          className="w-4 shrink-0 font-display font-bold text-accent"
+          className={`w-4 shrink-0 font-display font-bold text-accent ${hideChevronOnPhone ? "hidden md:inline" : ""}`}
           style={{ opacity: active ? 1 : 0, transition: active ? "opacity 120ms 80ms" : "opacity 80ms" }}
         >
           ›
         </span>
         <span
-          className={`shrink-0 font-display font-bold tracking-[0.08em] uppercase ${
-            primary ? "text-[26px] md:text-[28px] lg:text-[36px]" : "text-[22px] font-semibold lg:text-[24px]"
+          className={`min-w-0 font-display font-bold tracking-[0.08em] text-balance uppercase ${
+            !primary
+              ? "text-[22px] font-semibold lg:text-[24px]"
+              : labelSize === "mission"
+                ? "text-[24px] md:text-[26px] lg:text-[30px]"
+                : "text-[26px] md:text-[28px] lg:text-[36px]"
           } ${active ? "text-text-0" : "text-text-1"}`}
         >
           {label}
@@ -94,7 +107,14 @@ export function MenuItem({
         />
         <span className={`shrink-0 font-mono text-xs font-medium tracking-[0.08em] uppercase ${active ? "text-text-1" : "text-text-2"}`}>
           <span className="sr-only">: </span>
-          {plain}
+          {tag ? (
+            <>
+              <span className="sr-only">{plain}</span>
+              {tag}
+            </>
+          ) : (
+            plain
+          )}
           {external ? <span aria-hidden="true" className={expanded !== undefined ? "hidden" : undefined}> ↗</span> : null}
           {expanded !== undefined ? (
             <span aria-hidden="true" className="ml-2 inline-block w-3 text-text-2">
@@ -113,7 +133,7 @@ export function MenuItem({
     className,
     tabIndex: tabbable ? 0 : -1,
     "aria-describedby": descriptionId,
-    onPointerEnter: (e: React.PointerEvent<HTMLElement>) => {
+    onPointerEnter: (e: PointerEvent<HTMLElement>) => {
       if (e.pointerType !== "mouse") return;
       onActivate();
       e.currentTarget.focus({ preventScroll: true });
