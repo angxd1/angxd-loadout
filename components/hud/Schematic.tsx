@@ -12,6 +12,18 @@ type SchematicProps = {
 };
 
 /**
+ * Split nodes into explicit rows so arrows never dangle at a line break:
+ * vertical = one node per row; otherwise 2 per row (fits a ~280px card without overflow).
+ */
+function toRows(nodes: string[], vertical: boolean) {
+  const indexed = nodes.map((node, index) => ({ node, index }));
+  const perRow = vertical ? 1 : 2;
+  const rows: (typeof indexed)[] = [];
+  for (let i = 0; i < indexed.length; i += perRow) rows.push(indexed.slice(i, i + perRow));
+  return rows;
+}
+
+/**
  * HUD-style data-flow diagram built from HTML boxes (no images, no layout shift).
  * Stands in for project media until real screenshots exist.
  */
@@ -35,32 +47,27 @@ export function Schematic({ nodes, stack, figure, orientation = "wrap", classNam
       {nodes.length > 0 ? (
         <>
           <p className="sr-only">Architecture: {nodes.join(" → ")}.</p>
-          <ol
-            aria-hidden="true"
-            className={
-              vertical
-                ? "flex flex-col items-center gap-1"
-                : "flex flex-wrap items-center justify-center gap-x-1.5 gap-y-2"
-            }
-          >
-            {nodes.map((node, i) => {
-              const edge = i === 0 || i === nodes.length - 1;
-              return (
-                <Fragment key={`${node}-${i}`}>
-                  {i > 0 ? (
-                    <li className="font-mono text-xs leading-none text-data">{vertical ? "↓" : "→"}</li>
-                  ) : null}
-                  <li
-                    className={`border bg-bg-1 px-2 py-1.5 font-mono text-[11px] leading-tight tracking-[0.04em] text-text-0 uppercase ${
-                      edge ? "border-data" : "border-line-strong"
-                    }`}
-                  >
-                    {node}
-                  </li>
-                </Fragment>
-              );
-            })}
-          </ol>
+          <div aria-hidden="true" className="flex flex-col items-center gap-1">
+            {toRows(nodes, vertical).map((row, r) => (
+              <Fragment key={r}>
+                {r > 0 ? <span className="font-mono text-xs leading-none text-data">↓</span> : null}
+                <div className="flex items-center gap-1.5">
+                  {row.map(({ node, index }, i) => (
+                    <Fragment key={`${node}-${index}`}>
+                      {i > 0 ? <span className="font-mono text-xs leading-none text-data">→</span> : null}
+                      <span
+                        className={`border bg-bg-1 px-2 py-1.5 text-center font-mono text-[11px] leading-tight tracking-[0.04em] text-text-0 uppercase ${
+                          index === 0 || index === nodes.length - 1 ? "border-data" : "border-line-strong"
+                        }`}
+                      >
+                        {node}
+                      </span>
+                    </Fragment>
+                  ))}
+                </div>
+              </Fragment>
+            ))}
+          </div>
         </>
       ) : (
         <ChipList items={stack} label="Tech stack" />
