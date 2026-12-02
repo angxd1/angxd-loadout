@@ -23,16 +23,18 @@ function isTextField(el: EventTarget | null): boolean {
  */
 export function useMenuNav({ count, initial = 0, onMove, onSelect, onBack }: MenuNavOptions) {
   const [active, setActive] = useState(initial);
+  const activeRef = useRef(initial);
   const refs = useRef<(HTMLElement | null)[]>([]);
 
   const move = useCallback(
     (index: number, focus = true) => {
       if (count === 0) return;
       const next = ((index % count) + count) % count;
-      setActive((prev) => {
-        if (prev !== next) onMove?.(next);
-        return next;
-      });
+      if (activeRef.current !== next) {
+        activeRef.current = next;
+        setActive(next);
+        onMove?.(next);
+      }
       if (focus) refs.current[next]?.focus({ preventScroll: false });
     },
     [count, onMove],
