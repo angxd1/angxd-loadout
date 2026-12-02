@@ -1,29 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState, useSyncExternalStore, type MouseEvent } from "react";
+import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import { Label } from "@/components/hud/Label";
 import { StatusChip } from "@/components/recruiter/StatusChip";
 import { MenuItem } from "@/components/hud/MenuItem";
 import { useScreenTransition } from "@/components/hud/ScreenTransition";
 import { useSound } from "@/lib/audio/AudioProvider";
 import { useMenuNav } from "@/lib/input/useMenuNav";
+import { usePhone } from "@/lib/input/usePhone";
 import { actionHref, type MenuEntry } from "@/lib/menu";
 import { MenuPreview, PreviewBody } from "./MenuPreview";
-
-const PHONE = "(max-width: 767px)";
-
-function usePhone(): boolean {
-  return useSyncExternalStore(
-    (cb) => {
-      const mql = window.matchMedia(PHONE);
-      mql.addEventListener("change", cb);
-      return () => mql.removeEventListener("change", cb);
-    },
-    () => window.matchMedia(PHONE).matches,
-    () => false,
-  );
-}
 
 /**
  * Main menu (DESIGN.md §2/§5): stacked list left, live preview right.
