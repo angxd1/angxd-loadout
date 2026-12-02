@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   openGraph: {
     ...baseMetadata.openGraph,
     url: "/recruiter",
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: `${content.operator.name} — ${content.operator.role}` }],
+    images: [{ url: "/opengraph-image", type: "image/png", width: 1200, height: 630, alt: `${content.operator.name} — ${content.operator.role}` }],
   },
 };
 
