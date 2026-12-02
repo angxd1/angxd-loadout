@@ -2,7 +2,7 @@ import "server-only";
 import { statSync } from "node:fs";
 import { join } from "node:path";
 import type { ReadoutRow } from "@/components/hud/Readout";
-import { filled, filledList, getMissions, placementStamp, shortSchool, splitStatus, displayUrl, type Content } from "@/lib/content";
+import { filled, filledList, getMissions, placementStamp, shortName, shortSchool, splitStatus, displayUrl, type Content } from "@/lib/content";
 import { availableMedia } from "@/lib/content/media";
 import { SCREEN_LIVE } from "@/lib/flags";
 import { MENU_ITEMS, type MenuAction, type MenuEntry, type MenuId, type PreviewVisual } from "@/lib/menu";
@@ -14,9 +14,6 @@ function rows(...candidates: (ReadoutRow | false | undefined)[]): ReadoutRow[] {
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
 const upper = (s: string) => s.toUpperCase();
-
-/** "Dextera — Smart-Glove Rehab Platform" → "Dextera". */
-const shortName = (name: string) => (name.split(" — ")[0] ?? name).trim();
 
 const SLOT_NAMES = [
   ["primary", "Primary"],

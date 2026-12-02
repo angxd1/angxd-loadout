@@ -35,7 +35,7 @@ export type MissionLink = { key: "code" | "demo" | "devpost"; label: string; hre
 /** Filled mission links in display order. A demo on a video site is labelled "Demo video", not "Live demo". */
 export function missionLinks(mission: Mission): MissionLink[] {
   const order = [
-    ["code", "Code"],
+    ["code", "View code"],
     ["demo", "Live demo"],
     ["devpost", "Devpost"],
   ] as const;
@@ -45,4 +45,15 @@ export function missionLinks(mission: Mission): MissionLink[] {
     const isVideo = key === "demo" && /(youtube\.com|youtu\.be|vimeo\.com|loom\.com)/i.test(href);
     return [{ key, label: isVideo ? "Demo video" : label, href }];
   });
+}
+
+/** "Dextera — Smart-Glove Rehab Platform" → "Dextera". */
+export function shortName(name: string): string {
+  return (name.split(" — ")[0] ?? name).trim();
+}
+
+/** "Dextera — Smart-Glove Rehab Platform" → "Smart-Glove Rehab Platform"; undefined when there's no subtitle. */
+export function missionSubtitle(name: string): string | undefined {
+  const rest = name.split(" — ").slice(1).join(" — ").trim();
+  return rest || undefined;
 }
