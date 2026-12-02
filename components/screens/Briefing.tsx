@@ -233,8 +233,8 @@ export function Briefing({ data, operatorName }: { data: BriefingData; operatorN
         <div className="grid gap-6 lg:grid-cols-12 lg:gap-6">
           {hero === "photo" ? <div className="lg:hidden">{heroNode}</div> : null}
           <div className="relative lg:col-span-7">
-            <p className="eyebrow-reveal font-mono text-xs font-medium tracking-[0.12em] text-text-2 uppercase">{eyebrow}</p>
-            <h1 id="briefing-title" tabIndex={-1} className="brief-in mt-4 outline-none" style={delay(60)}>
+            <p className="eyebrow-reveal font-mono text-xs font-medium tracking-[0.12em] text-text-2 uppercase lg:pr-[248px]">{eyebrow}</p>
+            <h1 id="briefing-title" tabIndex={-1} className="brief-in mt-4 outline-none lg:pr-[248px]" style={delay(60)}>
               <span className="sr-only">{data.name}</span>
               <span aria-hidden="true" className="block font-display text-[44px] leading-[0.92] font-bold tracking-[0.06em] text-balance text-text-0 uppercase md:text-[56px] lg:text-[64px]">
                 {data.short}
