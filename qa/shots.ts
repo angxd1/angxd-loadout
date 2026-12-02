@@ -166,7 +166,11 @@ async function main() {
 
     // Per-mission share cards
     for (const slug of MISSION_SLUGS) {
-      const res = await fetch(`${QA_BASE_URL}/campaign/${slug}/opengraph-image`);
+      // The image route carries a build hash, so read its URL from the page's og:image tag.
+      const html = await (await fetch(`${QA_BASE_URL}/campaign/${slug}`)).text();
+      const og = /property="og:image" content="([^"]+)"/.exec(html)?.[1];
+      if (!og) continue;
+      const res = await fetch(`${QA_BASE_URL}${new URL(og).pathname}`);
       if (res.ok) {
         await writeFile(join(outDir, `og-${slug}.png`), Buffer.from(await res.arrayBuffer()));
         console.log(`✓ og-${slug}`);
