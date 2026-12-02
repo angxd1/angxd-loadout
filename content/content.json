@@ -101,6 +101,27 @@
       "links": { "code": "https://github.com/athravseruwam07/doceo", "demo": "TODO" }
     },
     {
+      "slug": "leveldub",
+      "codename": "MISSION 06",
+      "name": "LevelDub — Adaptive Language Dubbing",
+      "oneLiner": "Turns any English video into a language lesson: it re-voices the dialogue in Spanish, French, German or Portuguese at your level, synced to the original, with an AI tutor you can talk to.",
+      "status": "COMPLETE",
+      "role": "Shaped the UI/UX across all three pages (home, loading and player) and owned the loading experience: a cinematic flight whose jet tracks the dub job's real progress.",
+      "objective": "Let learners watch what they actually enjoy, at their level: not a translation, but dialogue rewritten for each CEFR level from A1 to C2.",
+      "stack": ["React", "TypeScript", "three.js", "Tailwind CSS", "Fastify", "Gemini API", "ElevenLabs", "SQLite", "FFmpeg"],
+      "execution": [
+        "Designed the loading flight: a boarding pass stamped with your level, takeoff, and a jet crossing a night globe whose position is the job's real progress",
+        "Shaped the UI/UX of the home, loading and player pages",
+        "The pipeline transcribes, rewrites each line for the learner's level within a syllable budget, voices it and syncs it to the original speech"
+      ],
+      "architecture": ["YouTube / MP4", "Transcribe", "Gemini level rewrite", "Voice + sync", "React player"],
+      "outcome": "TODO",
+      "debrief": "TODO",
+      "_editorNote": "Repo is on Athrav's GitHub and has no commits from angxd1; Angad's stated role is UI/UX across the three pages, mainly the loading animation. Finished but not deployed.",
+      "media": ["TODO: /media/missions/leveldub/flight.png"],
+      "links": { "code": "https://github.com/athravseruwam07/leveldub", "demo": "TODO" }
+    },
+    {
       "slug": "data-health-console",
       "codename": "MISSION 03",
       "name": "Data Health Console",
