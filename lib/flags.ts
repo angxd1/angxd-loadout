@@ -1,5 +1,5 @@
 /** `/` is boot → title → menu (M2), so recruiter mode can link back to it. */
-export const FULL_EXPERIENCE_LIVE = false;
+export const FULL_EXPERIENCE_LIVE = true;
 
 /**
  * Loadout screens that exist as their own route. Until a screen ships (M3/M4),

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Emblem } from "@/components/hud/Emblem";
 
@@ -9,7 +10,7 @@ export type NavItem = { id: string; label: string };
  * Sticky 64px bar: emblem + file label, and section nav (≥768px) whose current
  * item gets an amber underline. Works without JS (plain anchor links).
  */
-export function TopBar({ callsign, items }: { callsign: string; items: NavItem[] }) {
+export function TopBar({ callsign, items, fullExperience = false }: { callsign: string; items: NavItem[]; fullExperience?: boolean }) {
   const [current, setCurrent] = useState<string | null>(null);
 
   useEffect(() => {
@@ -37,7 +38,7 @@ export function TopBar({ callsign, items }: { callsign: string; items: NavItem[]
             {callsign} {"// Operator file"}
           </span>
         </a>
-        <nav aria-label="Sections" className="hidden md:block">
+        <nav aria-label="Sections" className="ml-auto hidden md:block">
           <ul className="flex gap-6">
             {items.map((item) => (
               <li key={item.id}>
@@ -54,6 +55,14 @@ export function TopBar({ callsign, items }: { callsign: string; items: NavItem[]
             ))}
           </ul>
         </nav>
+        {fullExperience ? (
+          <Link
+            href="/"
+            className="ml-6 inline-flex h-10 shrink-0 items-center border border-line-strong px-3 font-mono text-xs tracking-[0.08em] text-text-1 uppercase transition-colors duration-[120ms] hover:bg-bg-2 hover:text-text-0"
+          >
+            <span aria-hidden="true">▶&nbsp;</span>Full experience
+          </Link>
+        ) : null}
       </div>
     </header>
   );

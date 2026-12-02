@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { AboutSection } from "@/components/recruiter/AboutSection";
 import { ContactSection } from "@/components/recruiter/ContactSection";
 import { ExperienceSection } from "@/components/recruiter/ExperienceSection";
@@ -40,7 +39,7 @@ export default function RecruiterPage() {
 
   return (
     <>
-      <TopBar callsign={content.operator.callsign} items={nav} />
+      <TopBar callsign={content.operator.callsign} items={nav} fullExperience={FULL_EXPERIENCE_LIVE} />
       <main id="main" className="mx-auto max-w-[1120px] space-y-16 px-4 sm:px-6 md:space-y-24">
         <span id="top" />
         <Hero operator={content.operator} />
@@ -49,13 +48,6 @@ export default function RecruiterPage() {
         {sections.some((s) => s.id === "skills") ? <SkillsSection content={content} index={indexOf("skills")} /> : null}
         <AboutSection content={content} index={indexOf("about")} />
         <ContactSection operator={content.operator} index={indexOf("contact")} />
-        {FULL_EXPERIENCE_LIVE ? (
-          <p>
-            <Link href="/" className="font-mono text-xs tracking-[0.08em] text-text-1 uppercase hover:text-accent">
-              ▶ Launch full experience
-            </Link>
-          </p>
-        ) : null}
       </main>
     </>
   );
