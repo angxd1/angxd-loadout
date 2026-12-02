@@ -37,6 +37,16 @@ export function DeployZone({ children }: { children: ReactNode }) {
     router.prefetch(MENU);
   }, [router]);
 
+  // Hydrated: honour an Enter/Space pressed before JS was ready (recorded by the boot gate script).
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.ready = "1";
+    if (root.dataset.earlyDeploy) {
+      delete root.dataset.earlyDeploy;
+      deploy();
+    }
+  }, [deploy]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || bootActive()) return;
