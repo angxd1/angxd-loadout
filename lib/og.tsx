@@ -204,19 +204,19 @@ export async function renderMissionOgImage(data: BriefingData) {
         </div>
 
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ display: "flex", gap: 20, marginBottom: 20 }}>
+          <div style={{ display: "flex", gap: 20, marginTop: 8, marginBottom: 16 }}>
             <OgStamp color={statusColor}>{complete ? "Mission complete" : data.status}</OgStamp>
             {data.placement ? <OgStamp color="#4ADE80">{data.placement}</OgStamp> : null}
           </div>
-          <span style={{ fontFamily: "Barlow Condensed", fontSize: 120, lineHeight: 1, letterSpacing: 6, textTransform: "uppercase" }}>{data.short}</span>
+          <span style={{ fontFamily: "Barlow Condensed", fontSize: 104, lineHeight: 1, letterSpacing: 6, textTransform: "uppercase" }}>{data.short}</span>
           {data.subtitle ? (
             <span style={{ fontFamily: "Barlow Condensed", fontSize: 36, color: C.text1, letterSpacing: 2, textTransform: "uppercase", marginTop: 4 }}>
               {data.subtitle}
             </span>
           ) : null}
-          <span style={{ fontSize: 28, color: C.text1, marginTop: 20, maxWidth: 1000, lineHeight: 1.35 }}>{clip(data.oneLiner, 130)}</span>
+          <span style={{ fontSize: 26, color: C.text1, marginTop: 16, maxWidth: 1000, lineHeight: 1.35 }}>{clip(data.oneLiner, 130)}</span>
           {chips.length > 0 ? (
-            <div style={{ display: "flex", gap: 10, marginTop: 24 }}>
+            <div style={{ display: "flex", gap: 10, marginTop: 20 }}>
               {chips.map((c) => (
                 <span key={c} style={{ display: "flex", border: `1px solid ${C.line}`, background: "#161C22", color: C.text1, fontFamily: "JetBrains Mono", fontSize: 18, padding: "6px 12px" }}>
                   {c}
