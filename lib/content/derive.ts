@@ -1,4 +1,5 @@
 import { filled } from "./isFilled";
+import type { Mission } from "./schema";
 
 /**
  * Small, pure transforms of content.json strings for display.
@@ -27,4 +28,21 @@ export function placementStamp(outcome: string | undefined): string | undefined 
 /** Turn "https://github.com/angxd1" into "github.com/angxd1" for display. */
 export function displayUrl(url: string): string {
   return url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+}
+
+export type MissionLink = { key: "code" | "demo" | "devpost"; label: string; href: string };
+
+/** Filled mission links in display order. A demo on a video site is labelled "Demo video", not "Live demo". */
+export function missionLinks(mission: Mission): MissionLink[] {
+  const order = [
+    ["code", "Code"],
+    ["demo", "Live demo"],
+    ["devpost", "Devpost"],
+  ] as const;
+  return order.flatMap(([key, label]) => {
+    const href = mission.links?.[key];
+    if (!filled(href)) return [];
+    const isVideo = key === "demo" && /(youtube\.com|youtu\.be|vimeo\.com|loom\.com)/i.test(href);
+    return [{ key, label: isVideo ? "Demo video" : label, href }];
+  });
 }

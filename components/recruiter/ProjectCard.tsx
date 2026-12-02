@@ -4,23 +4,11 @@ import { Frame } from "@/components/hud/Frame";
 import { Label } from "@/components/hud/Label";
 import { Schematic } from "@/components/hud/Schematic";
 import { Stamp } from "@/components/hud/Stamp";
-import { filled, filledList, placementStamp, type Mission } from "@/lib/content";
+import { filled, filledList, missionLinks, placementStamp, type Mission } from "@/lib/content";
 import { availableMedia, type ResolvedMedia } from "@/lib/content/media";
 
-const LINKS = [
-  ["code", "Code"],
-  ["demo", "Live demo"],
-  ["devpost", "Devpost"],
-] as const;
-
 function ProjectLinks({ mission, squad }: { mission: Mission; squad?: string }) {
-  const links = LINKS.flatMap(([key, label]) => {
-    const href = mission.links?.[key];
-    if (!filled(href)) return [];
-    // A demo hosted on a video site is a recording, not a live app.
-    const isVideo = key === "demo" && /(youtube\.com|youtu\.be|vimeo\.com|loom\.com)/i.test(href);
-    return [{ key, label: isVideo ? "Demo video" : label, href }];
-  });
+  const links = missionLinks(mission);
   if (links.length === 0 && !squad) return null;
   return (
     <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
