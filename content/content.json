@@ -47,30 +47,34 @@
       "slug": "dextera",
       "codename": "MISSION 01",
       "name": "Dextera — Smart-Glove Rehab Platform",
-      "oneLiner": "A smart glove that streams live finger-motion data to a clinician dashboard for stroke and hand-injury rehab.",
+      "oneLiner": "A sensor glove that turns at-home hand rehab into live data, streamed in real time to a clinician dashboard.",
       "status": "COMPLETE",
       "flagship": true,
       "event": "ConHacks 2026",
       "outcome": "2nd place of 60 teams",
       "squad": "4-person team",
+      "role": "Worked across the full stack with a focus on frontend UI/UX — the patient portal, rehab games and clinician dashboard — and helped build the ESP32 sensor glove itself.",
       "teammates": ["Athrav Seruwam", "Neerav Jadaun", "Mohsin Mukhtar"],
-      "objective": "Make hand rehab measurable at home: patients do guided exercises with a sensor glove while clinicians watch progress live.",
+      "objective": "Stroke and hand-injury patients need hundreds of repetitions between appointments, and clinicians can't see any of them. Dextera closes that loop: guided exercises with a sensor glove at home, live progress for the clinician.",
       "stack": ["React", "TypeScript", "Node.js", "Express", "PostgreSQL", "WebSockets", "ESP32", "React Three Fiber", "MediaPipe"],
       "execution": [
-        "Streamed live finger-motion data from five ESP32 flex sensors into a real-time clinician dashboard over WebSockets",
-        "Built a Node/Express + PostgreSQL API for sessions and patient progress",
-        "Wrote a serial bridge that calibrates raw ADC readings for live gesture classification",
-        "Built React Three Fiber + MediaPipe rehab mini-games"
+        "Streamed live finger-motion data from five ESP32 flex sensors through a serial bridge, Node/Express API and WebSockets into a real-time clinician dashboard",
+        "Built patient-specific calibration for six gestures (open hand, fist, finger tap, point, pinch, flick) instead of hard-coded thresholds, because a recovering hand is stiff, delayed and noisy",
+        "Shipped interactive rehab games (Ball Pickup, Finger Tap Piano, Bubble Pop, Carrom) and a clinician view tracking reps, accuracy, adherence, pain/fatigue and weakest finger",
+        "Backed sessions and patient progress with a Node/Express + PostgreSQL API"
       ],
       "architecture": ["ESP32 flex sensors", "Serial bridge (calibration)", "Node/Express API", "PostgreSQL", "WebSocket server", "React clinician dashboard"],
-      "debrief": "TODO: one honest lesson (e.g. the team got kicked out of its study room mid-hackathon and had to relocate and keep building).",
+      "debrief": "Almost 24 hours in, campus Special Constables cleared us out of our study room. We packed up the hand-wired glove and every laptop, rebuilt somewhere else, and kept going through sensor-calibration bugs and pitch prep on no sleep. We still took 2nd out of 60. The real lesson was technical: rehab input isn't game input. A gesture is a real movement from a hand that may be stiff or fatigued, so we designed calibration around each patient instead of an ideal hand.",
       "note": "Hackathon prototype — not deployed with real patients.",
       "_editorNote": "Do not imply clinical use anywhere on the site.",
-      "media": ["TODO: /media/missions/dextera/glove.jpg", "TODO: /media/missions/dextera/dashboard.png", "TODO: /media/missions/dextera/team.jpg"],
+      "media": [
+        { "src": "/media/missions/dextera/team.jpg", "alt": "The four-person Dextera team at ConHacks 2026, wearing their 2nd-place medals", "caption": "ConHacks 2026 // 2nd of 60 teams" },
+        { "src": "/media/missions/dextera/glove.jpg", "alt": "The Dextera glove: five flex sensors wired to an ESP32 board on the back of the hand, with the dashboard open on a laptop", "caption": "The glove // 5 flex sensors + ESP32" }
+      ],
       "links": {
         "code": "https://github.com/athravseruwam07/dextera",
         "devpost": "https://devpost.com/software/dextera-smart-rehab-glove",
-        "demo": "TODO"
+        "demo": "https://www.youtube.com/watch?v=APtFJH6uppM"
       }
     },
     {
