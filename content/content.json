@@ -117,7 +117,7 @@
       ],
       "architecture": ["Next.js client", "FastAPI", "Gemini API", "SSE stream", "Animated whiteboard"],
       "outcome": "TODO",
-      "debrief": "Doceo was one of my first hackathons, and we ran out of clock before we could finish. The lesson stuck: lock in a small core that works end to end, then layer on the impressive features. A finished demo beats an ambitious one that's 80% done. I'm now taking Doceo the rest of the way to a deployed launch.",
+      "debrief": "Doceo was one of my first hackathons, and we ran out of time before we could finish. The lesson stuck: lock in a small core that works end to end, then layer on the impressive features. A finished demo beats an ambitious one that's 80% done. I'm now taking Doceo the rest of the way to a deployed launch.",
       "_editorNote": "Did not place at the hackathon and wasn't finished in time; don't imply an award. Role is from Angad's commits (exam_cram service/router/page, voice router + hook).",
       "media": ["TODO: /media/missions/doceo/whiteboard.png"],
       "links": { "code": "https://github.com/athravseruwam07/doceo", "demo": "TODO" }
