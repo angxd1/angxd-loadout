@@ -8,6 +8,8 @@ type SchematicProps = {
   stack: string[];
   figure: number;
   orientation?: "vertical" | "wrap";
+  /** Nodes per row in wrap mode (default 2, fits a ~280px card). */
+  perRow?: number;
   className?: string;
 };
 
@@ -15,9 +17,9 @@ type SchematicProps = {
  * Split nodes into explicit rows so arrows never dangle at a line break:
  * vertical = one node per row; otherwise 2 per row (fits a ~280px card without overflow).
  */
-function toRows(nodes: string[], vertical: boolean) {
+function toRows(nodes: string[], vertical: boolean, wrapPerRow = 2) {
   const indexed = nodes.map((node, index) => ({ node, index }));
-  const perRow = vertical ? 1 : 2;
+  const perRow = vertical ? 1 : wrapPerRow;
   const rows: (typeof indexed)[] = [];
   for (let i = 0; i < indexed.length; i += perRow) rows.push(indexed.slice(i, i + perRow));
   return rows;
@@ -27,7 +29,7 @@ function toRows(nodes: string[], vertical: boolean) {
  * HUD-style data-flow diagram built from HTML boxes (no images, no layout shift).
  * Stands in for project media until real screenshots exist.
  */
-export function Schematic({ nodes, stack, figure, orientation = "wrap", className = "" }: SchematicProps) {
+export function Schematic({ nodes, stack, figure, orientation = "wrap", perRow = 2, className = "" }: SchematicProps) {
   if (nodes.length === 0 && stack.length === 0) return null;
   const vertical = orientation === "vertical";
   const fig = `FIG.${String(figure).padStart(2, "0")} // ${nodes.length > 0 ? "Data flow" : "Stack"}`;
@@ -48,7 +50,7 @@ export function Schematic({ nodes, stack, figure, orientation = "wrap", classNam
         <>
           <p className="sr-only">Architecture: {nodes.join(" → ")}.</p>
           <div aria-hidden="true" className="flex flex-col items-center gap-1">
-            {toRows(nodes, vertical).map((row, r) => (
+            {toRows(nodes, vertical, perRow).map((row, r) => (
               <Fragment key={r}>
                 {r > 0 ? <span className="font-mono text-xs leading-none text-data">↓</span> : null}
                 <div className="flex items-center gap-1.5">
