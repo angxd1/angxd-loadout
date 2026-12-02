@@ -67,7 +67,7 @@ export function MissionNav({ prev, next }: { prev: NavTarget; next: NavTarget })
         <Link
           href={`/campaign/${next.slug}`}
           onClick={go(`/campaign/${next.slug}`)}
-          className="flex min-h-[72px] flex-col justify-center gap-1 bg-accent px-5 text-bg-0 md:hidden"
+          className="flex min-h-[72px] flex-col justify-center gap-1 bg-accent px-5 text-bg-0 focus-visible:outline-2 focus-visible:outline-offset-[-6px] focus-visible:outline-bg-0 md:hidden"
         >
           <span className="font-mono text-xs font-medium tracking-[0.08em] uppercase">Next mission ›</span>
           <span className="font-display text-2xl leading-none font-bold tracking-[0.06em] uppercase">
@@ -87,7 +87,7 @@ export function MissionNav({ prev, next }: { prev: NavTarget; next: NavTarget })
         <Link
           href="/campaign"
           onClick={go("/campaign", "back")}
-          className="flex min-h-12 items-center px-5 font-mono text-xs font-medium tracking-[0.08em] text-text-1 uppercase hover:text-text-0 md:justify-center md:border-x md:border-line md:px-8"
+          className="flex min-h-12 items-center px-5 font-mono text-xs font-medium tracking-[0.08em] text-text-1 uppercase hover:text-text-0 focus-visible:outline-offset-[-4px] md:justify-center md:border-x md:border-line md:px-8"
         >
           <span aria-hidden="true" className="md:hidden">
             ‹&nbsp;
