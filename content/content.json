@@ -146,19 +146,21 @@
       "slug": "openclaw",
       "codename": "MISSION 05",
       "name": "OpenClaw on AWS",
-      "oneLiner": "An AI agent deployed to AWS EC2 and connected to Discord — built as a hands-on AWS SBG workshop.",
+      "oneLiner": "A hands-on AWS workshop: students went from a local AI note-taker to their own AI agent running on EC2 and answering in Discord.",
       "status": "COMPLETE",
+      "event": "AWS Cloud Club workshop",
+      "outcome": "16 students attended",
+      "role": "Designed and delivered the workshop, and built the base AI note-taking app every student started from.",
       "objective": "Teach students to go from a local AI note-taker to a deployed AI agent on AWS in one workshop.",
-      "stack": ["AWS EC2", "OpenAI API", "Discord", "Python"],
+      "stack": ["AWS EC2", "Amazon S3", "OpenAI API", "Discord", "Python", "FastAPI", "Whisper"],
       "execution": [
-        "Designed and delivered the OpenClaw workshop for the AWS Student Builder Group",
-        "Guided students to build a local AI note-taker, then deploy an AI agent to AWS EC2 and connect it to Discord"
+        "Built the starter app: record in the browser, transcribe locally with Whisper, summarize with a local LLM",
+        "Walked 16 students through deploying an OpenClaw agent on EC2, connecting it to OpenAI and Discord, and giving it S3 file access"
       ],
-      "architecture": ["Discord", "Agent on EC2", "OpenAI API"],
-      "outcome": "TODO: attendance number if known",
-      "debrief": "TODO",
+      "architecture": ["Discord", "OpenClaw agent on EC2", "OpenAI API", "S3 storage"],
+      "debrief": "OpenClaw was my first time working with a personal AI agent: one you can reach from any device and point at your own life, from notes and files to reminders. Watching it come alive on EC2 and answer in Discord flipped a switch for me. It's a big reason I'm more fired up about my degree and AI than ever, and why I wanted 16 other students to feel that same moment.",
       "media": ["TODO: /media/missions/openclaw/workshop.jpg"],
-      "links": { "code": "TODO", "demo": "TODO" }
+      "links": { "code": "https://github.com/Jasiri-w/aws-cc-mac-openclaw-workshop", "demo": "TODO" }
     }
   ],
   "squads": [
