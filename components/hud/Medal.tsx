@@ -9,9 +9,9 @@ const SHAPES: Record<string, { outline: string; mark: string }> = {
     outline: "M28 4 L48 24 V32 L28 52 L8 32 V24 Z",
     mark: "M20 28 H36",
   },
-  // chevron bar
+  // chamfered horizontal bar + chevron
   "aws-sbg-president": {
-    outline: "M8 10 H48 V40 L28 52 L8 40 Z",
+    outline: "M12 18 H44 L50 28 L44 38 H12 L6 28 Z",
     mark: "M18 30 L28 22 L38 30",
   },
   // hex
