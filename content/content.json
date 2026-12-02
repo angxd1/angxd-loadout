@@ -139,7 +139,7 @@
       "architecture": ["YouTube / MP4", "Transcribe", "Gemini level rewrite", "Voice + sync", "React player"],
       "outcome": "TODO",
       "debrief": "TODO",
-      "_editorNote": "Repo is on Athrav's GitHub and has no commits from angxd1; Angad's stated role is UI/UX across the three pages, mainly the loading animation. Finished but not deployed.",
+      "_editorNote": "Repo is on Athrav's GitHub and has no commits from angxd1: Angad built his UI work separately and a teammate merged it into the main branch at the end. Role confirmed by Angad. Finished but not deployed.",
       "media": ["TODO: /media/missions/leveldub/flight.png"],
       "links": { "code": "https://github.com/athravseruwam07/leveldub", "demo": "TODO" }
     },
