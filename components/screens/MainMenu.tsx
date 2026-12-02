@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, useSyncExternalStore, type MouseEvent } from "react";
 import { Label } from "@/components/hud/Label";
+import { StatusChip } from "@/components/recruiter/StatusChip";
 import { MenuItem } from "@/components/hud/MenuItem";
 import { useScreenTransition } from "@/components/hud/ScreenTransition";
 import { useSound } from "@/lib/audio/AudioProvider";
@@ -29,7 +30,7 @@ function usePhone(): boolean {
  * Keyboard ↑↓ / W S / Home / End / Enter / Esc, mouse hover-to-focus, and a
  * touch accordion below 768px where each item expands its own preview.
  */
-export function MainMenu({ entries, name }: { entries: MenuEntry[]; name: string }) {
+export function MainMenu({ entries, name, status }: { entries: MenuEntry[]; name: string; status?: string }) {
   const router = useRouter();
   const transition = useScreenTransition();
   const { play } = useSound();
@@ -146,6 +147,11 @@ export function MainMenu({ entries, name }: { entries: MenuEntry[]; name: string
           <p className="mt-2 max-w-[440px] text-[15px] leading-relaxed text-text-1 lg:text-[17px]">
             Portfolio of {name}. Pick a section, or open Recruiter Mode<span className="hidden md:inline"> for the one-page version</span>.
           </p>
+          {status ? (
+            <p className="mt-3">
+              <StatusChip>{status}</StatusChip>
+            </p>
+          ) : null}
           <nav aria-label="Main menu" className="mt-6 md:mt-8">
             <ul onKeyDown={nav.onKeyDown} className="relative border-l-2 border-line">
               {primary.map((entry) => item(entry, entries.indexOf(entry)))}

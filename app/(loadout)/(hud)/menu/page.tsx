@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { MainMenu } from "@/components/screens/MainMenu";
-import { content } from "@/lib/content";
+import { content, filled, splitStatus } from "@/lib/content";
 import { baseMetadata, siteTitle } from "@/lib/metadata";
 import { buildMenuPreviews } from "@/lib/menu.server";
 
@@ -17,5 +17,12 @@ export const metadata: Metadata = {
 
 /** `/menu` — main menu with live previews, all built from content.json on the server. */
 export default function MenuPage() {
-  return <MainMenu entries={buildMenuPreviews(content)} name={content.operator.name} />;
+  const { operator } = content;
+  return (
+    <MainMenu
+      entries={buildMenuPreviews(content)}
+      name={operator.name}
+      status={filled(operator.status) ? splitStatus(operator.status).headline : undefined}
+    />
+  );
 }
