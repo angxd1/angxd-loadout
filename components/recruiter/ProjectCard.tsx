@@ -66,7 +66,7 @@ function Visual({ mission, figure, flagship }: { mission: Mission; figure: numbe
       stack={filledList(mission.stack)}
       figure={figure}
       orientation={flagship ? "vertical" : "wrap"}
-      className={flagship ? "min-h-[280px] lg:h-full" : "min-h-40"}
+      className={flagship ? "min-h-[280px] lg:h-full" : "h-[200px]"}
     />
   );
 }
