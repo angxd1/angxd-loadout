@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { SiteFooter } from "@/components/SiteFooter";
 import { display, mono, sans } from "@/lib/fonts";
 import { baseMetadata } from "@/lib/metadata";
 import "./globals.css";
@@ -24,7 +23,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </a>
         <div aria-hidden="true" className="hud-backdrop" />
         {children}
-        <SiteFooter />
       </body>
     </html>
   );
