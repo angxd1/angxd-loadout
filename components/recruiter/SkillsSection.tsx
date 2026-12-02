@@ -48,6 +48,7 @@ export function SkillsSection({ content, index }: { content: Content; index: num
               <span className="text-text-2">CERT // </span>
               {c.name}
               {filled(c.status) ? <span className="text-accent"> — {c.status}</span> : null}
+              {filled(c.target) ? <span className="text-text-2"> · Target {c.target}</span> : null}
             </li>
           ))}
         </ul>
