@@ -122,6 +122,16 @@ html {
   animation: stat-seg 1ms steps(1, end) both;
 }
 
+/* Stamp slam: oversized and tilted → landed at −4°, with a 1-frame ink offset. */
+@keyframes stamp-land {
+  0% { opacity: 0; transform: scale(1.6) rotate(-10deg); }
+  95% { opacity: 1; transform: scale(1) rotate(-4deg); box-shadow: 1px 1px 0 currentColor; }
+  100% { opacity: 1; transform: scale(1) rotate(-4deg); box-shadow: none; }
+}
+.stamp-land {
+  animation: stamp-land 170ms var(--ease-snap) 200ms both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
