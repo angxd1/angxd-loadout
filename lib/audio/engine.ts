@@ -1,0 +1,185 @@
+/**
+ * UI sound engine (DESIGN.md §8). Every cue is synthesized with the Web Audio
+ * API at play time — there are no audio files. Nothing here throws: if audio
+ * is unsupported, locked or disabled, play() is a no-op.
+ */
+
+export type Cue = "tick" | "confirm" | "back" | "boot" | "stamp";
+
+type Voice = { stop: () => void };
+
+const MASTER_GAIN = 0.12; // ≈ −18 dBFS peaks
+const TICK_THROTTLE_MS = 45;
+const MAX_VOICES = 2;
+
+let ctx: AudioContext | null = null;
+let master: GainNode | null = null;
+let noise: AudioBuffer | null = null;
+let enabled = true;
+let lastTick = 0;
+const voices: Voice[] = [];
+
+function AudioCtor(): typeof AudioContext | undefined {
+  if (typeof window === "undefined") return undefined;
+  return window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+}
+
+export function isSupported(): boolean {
+  return AudioCtor() !== undefined;
+}
+
+/** Create/resume the context. Call only from a user gesture. */
+export function unlock(): void {
+  try {
+    const Ctor = AudioCtor();
+    if (!Ctor) return;
+    if (!ctx) {
+      ctx = new Ctor();
+      const compressor = ctx.createDynamicsCompressor();
+      compressor.threshold.value = -24;
+      compressor.ratio.value = 4;
+      master = ctx.createGain();
+      master.gain.value = MASTER_GAIN;
+      master.connect(compressor).connect(ctx.destination);
+      noise = makeNoise(ctx);
+    }
+    if (ctx.state === "suspended") void ctx.resume();
+  } catch {
+    ctx = null;
+  }
+}
+
+export function isUnlocked(): boolean {
+  return ctx !== null && ctx.state === "running";
+}
+
+export function setEnabled(value: boolean): void {
+  enabled = value;
+}
+
+function makeNoise(c: AudioContext): AudioBuffer {
+  const buffer = c.createBuffer(1, Math.floor(c.sampleRate * 0.2), c.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  return buffer;
+}
+
+/** Linear 2ms attack, exponential decay to silence. */
+function envelope(c: AudioContext, start: number, peak: number, decay: number): GainNode {
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, start);
+  g.gain.linearRampToValueAtTime(peak, start + 0.002);
+  g.gain.exponentialRampToValueAtTime(0.0001, start + decay);
+  return g;
+}
+
+function tone(
+  c: AudioContext,
+  out: AudioNode,
+  opts: { type: OscillatorType; from: number; to?: number; start: number; length: number; peak: number },
+): OscillatorNode {
+  const osc = c.createOscillator();
+  osc.type = opts.type;
+  osc.frequency.setValueAtTime(opts.from, opts.start);
+  if (opts.to) osc.frequency.exponentialRampToValueAtTime(opts.to, opts.start + opts.length);
+  osc.connect(envelope(c, opts.start, opts.peak, opts.length)).connect(out);
+  osc.start(opts.start);
+  osc.stop(opts.start + opts.length + 0.02);
+  return osc;
+}
+
+function burst(
+  c: AudioContext,
+  out: AudioNode,
+  opts: { filter: BiquadFilterType; freq: number; q?: number; start: number; decay: number; peak: number },
+): AudioBufferSourceNode | null {
+  if (!noise) return null;
+  const src = c.createBufferSource();
+  src.buffer = noise;
+  const f = c.createBiquadFilter();
+  f.type = opts.filter;
+  f.frequency.value = opts.freq;
+  if (opts.q) f.Q.value = opts.q;
+  src.connect(f).connect(envelope(c, opts.start, opts.peak, opts.decay)).connect(out);
+  src.start(opts.start);
+  src.stop(opts.start + opts.decay + 0.02);
+  return src;
+}
+
+function lowpass(c: AudioContext, freq: number): BiquadFilterNode {
+  const f = c.createBiquadFilter();
+  f.type = "lowpass";
+  f.frequency.value = freq;
+  f.connect(master!);
+  return f;
+}
+
+function sources(...nodes: (AudioScheduledSourceNode | null)[]): AudioScheduledSourceNode[] {
+  return nodes.filter((n): n is AudioScheduledSourceNode => n !== null);
+}
+
+/** Build one cue's node graph starting now. Returns the sources so the voice can be stopped. */
+function render(c: AudioContext, cue: Cue): AudioScheduledSourceNode[] {
+  const t = c.currentTime + 0.005;
+  const out = master!;
+  switch (cue) {
+    case "tick":
+      return sources(
+        burst(c, out, { filter: "bandpass", freq: 3200, q: 6, start: t, decay: 0.018, peak: 0.5 }),
+        tone(c, out, { type: "sine", from: 1900, start: t, length: 0.022, peak: 0.25 }),
+      );
+    case "confirm": {
+      const lp = lowpass(c, 4000);
+      return [
+        tone(c, lp, { type: "triangle", from: 660, start: t, length: 0.045, peak: 0.7 }),
+        tone(c, lp, { type: "triangle", from: 990, start: t + 0.055, length: 0.06, peak: 0.7 }),
+      ];
+    }
+    case "back": {
+      const lp = lowpass(c, 3000);
+      return [
+        tone(c, lp, { type: "triangle", from: 880, start: t, length: 0.045, peak: 0.6 }),
+        tone(c, lp, { type: "triangle", from: 587, start: t + 0.055, length: 0.06, peak: 0.6 }),
+      ];
+    }
+    case "boot":
+      return sources(
+        tone(c, out, { type: "sine", from: 110, to: 42, start: t, length: 0.12, peak: 0.9 }),
+        burst(c, out, { filter: "highpass", freq: 1200, start: t + 0.01, decay: 0.07, peak: 0.35 }),
+      );
+    case "stamp":
+      return sources(
+        tone(c, out, { type: "sine", from: 160, to: 70, start: t, length: 0.06, peak: 0.8 }),
+        burst(c, out, { filter: "lowpass", freq: 600, start: t, decay: 0.05, peak: 0.5 }),
+      );
+  }
+}
+
+export function play(cue: Cue): void {
+  try {
+    if (!enabled || !ctx || !master || ctx.state !== "running") return;
+    if (cue === "tick") {
+      const now = performance.now();
+      if (now - lastTick < TICK_THROTTLE_MS) return;
+      lastTick = now;
+    }
+    while (voices.length >= MAX_VOICES) voices.shift()?.stop();
+    const sources = render(ctx, cue);
+    const voice: Voice = {
+      stop: () => sources.forEach((s) => {
+        try {
+          s.stop();
+        } catch {
+          // already stopped
+        }
+      }),
+    };
+    voices.push(voice);
+    sources[0]?.addEventListener("ended", () => {
+      const i = voices.indexOf(voice);
+      if (i >= 0) voices.splice(i, 1);
+    });
+  } catch {
+    // never let sound break the UI
+  }
+}
