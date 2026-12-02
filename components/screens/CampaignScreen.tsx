@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import { Label } from "@/components/hud/Label";
 import { MenuItem } from "@/components/hud/MenuItem";
-import { useScreenTransition } from "@/components/hud/ScreenTransition";
+import { hasNavigatedInApp, useScreenTransition } from "@/components/hud/ScreenTransition";
 import { StatBar } from "@/components/hud/StatBar";
 import { StatusTag } from "@/components/hud/StatusTag";
 import { useSound } from "@/lib/audio/AudioProvider";
@@ -48,9 +48,8 @@ export function CampaignScreen({ entries, name, complete }: CampaignScreenProps)
   useEffect(() => {
     const returning = peekLastMission() !== null;
     clearLastMission();
-    const params = new URLSearchParams(window.location.search);
-    if (returning || params.get("from") === "menu") nav.focusItem(initial);
-    if (params.has("from")) window.history.replaceState(null, "", "/campaign");
+    // Focus the list only when arriving in-app (from the menu or a briefing), never on a direct load.
+    if (returning || hasNavigatedInApp()) nav.focusItem(initial);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on mount
   }, []);
 
