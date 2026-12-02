@@ -35,7 +35,7 @@ function Band({ entry, compact }: { entry: CampaignEntry; compact: boolean }) {
   }
   // A schematic is unreadable at phone size: show the stack instead.
   if (v.kind === "schematic" && !compact) {
-    return <Schematic nodes={v.nodes} stack={[]} figure={entry.pos} perRow={3} className="h-[180px] lg:h-[200px]" />;
+    return <Schematic nodes={v.nodes} stack={[]} figure={entry.pos} perRow={3} className="h-[200px] lg:h-[240px]" />;
   }
   return (
     <div className={`hud-grid flex items-center justify-center border border-line bg-bg-0 px-4 ${compact ? "py-4" : "h-[180px] lg:h-[200px]"}`}>
