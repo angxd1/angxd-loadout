@@ -73,39 +73,43 @@ export function AboutSection({ content, index }: { content: Content; index: numb
             </Frame>
           ) : null}
 
-          {emblems.length > 0 ? (
-            <Frame label="Emblems">
-              <ul className="grid gap-4 sm:grid-cols-3">
-                {emblems.map((e) => (
-                  <li key={e.id} className="flex items-center gap-3">
-                    <Medal id={e.id} size={48} />
-                    <div>
-                      <p className="font-display text-lg leading-tight font-bold tracking-[0.06em] text-text-0 uppercase">{e.title}</p>
-                      {filled(e.subtitle) ? <p className="text-[13px] text-text-2">{e.subtitle}</p> : null}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </Frame>
-          ) : null}
+          {emblems.length > 0 || fieldPhoto ? (
+            <div className={fieldPhoto && emblems.length > 0 ? "grid gap-6 sm:grid-cols-5" : "grid gap-6"}>
+              {emblems.length > 0 ? (
+                <Frame label="Emblems" className={fieldPhoto ? "sm:col-span-3" : ""}>
+                  <ul className={`grid gap-4 ${fieldPhoto ? "" : "sm:grid-cols-3"}`}>
+                    {emblems.map((e) => (
+                      <li key={e.id} className="flex items-center gap-3">
+                        <Medal id={e.id} size={48} />
+                        <div>
+                          <p className="font-display text-lg leading-tight font-bold tracking-[0.06em] text-text-0 uppercase">{e.title}</p>
+                          {filled(e.subtitle) ? <p className="text-[13px] text-text-2">{e.subtitle}</p> : null}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </Frame>
+              ) : null}
 
-          {fieldPhoto ? (
-            <Frame label="Field photo">
-              <figure>
-                <div className="chamfer relative aspect-[16/9] w-full overflow-hidden bg-bg-0">
-                  <Image
-                    src={fieldPhoto.src}
-                    alt={fieldPhoto.alt}
-                    fill
-                    sizes="(min-width: 1024px) 760px, 100vw"
-                    className="object-cover object-[50%_30%]"
-                  />
-                </div>
-                {fieldPhoto.caption ? (
-                  <figcaption className="mt-3 font-mono text-[11px] tracking-[0.08em] text-text-2 uppercase">{fieldPhoto.caption}</figcaption>
-                ) : null}
-              </figure>
-            </Frame>
+              {fieldPhoto ? (
+                <Frame label="Field photo" className={emblems.length > 0 ? "sm:col-span-2" : ""}>
+                  <figure>
+                    <div className="chamfer relative mx-auto aspect-square w-full max-w-72 overflow-hidden bg-bg-0">
+                      <Image
+                        src={fieldPhoto.src}
+                        alt={fieldPhoto.alt}
+                        fill
+                        sizes="(min-width: 640px) 288px, 100vw"
+                        className="object-cover object-[50%_35%]"
+                      />
+                    </div>
+                    {fieldPhoto.caption ? (
+                      <figcaption className="mt-3 font-mono text-[11px] tracking-[0.08em] text-text-2 uppercase">{fieldPhoto.caption}</figcaption>
+                    ) : null}
+                  </figure>
+                </Frame>
+              ) : null}
+            </div>
           ) : null}
         </div>
       </div>
