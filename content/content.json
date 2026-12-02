@@ -9,14 +9,19 @@
     "graduation": "April 2029 (expected)",
     "location": "Hamilton, ON",
     "timezone": "America/Toronto",
-    "status": "Open to Summer 2027 co-op — backend, cloud, AI/ML, data",
+    "status": "Open to Summer 2027 co-op — full-stack, cloud, AI/ML, data",
+    "availability": "4 or 8 months · Toronto/GTA, Waterloo or remote · Open to relocating",
     "proofBar": [
       "2nd / 60 @ ConHacks 2026",
       "Prev SWE Intern @ CloudSynApps",
       "President, AWS Student Builder Group"
     ],
-    "bio": "TODO: 3–4 sentence bio in Angad's voice. Include the barber-to-builder story: ran a barbering business with 30+ recurring clients from 2023–2025, now builds backend and cloud systems.",
-    "photo": "TODO: /media/operator/portrait.jpg",
+    "bio": "I'm a Computer Science co-op student at McMaster who builds full-stack products and the cloud systems that keep them running. This past summer I was a Software Engineer Intern at CloudSynApps, a cloud consulting firm; today I build backend services for a nonprofit partner at Blueprint McMaster and lead McMaster's AWS Student Builder Group as President. I'm drawn to software that holds up in production and makes a real difference for the people using it — from a sensor glove that turns hand rehab into live data to a real-time assistant for dementia care. Before tech, I built my own barbering business to 30+ recurring clients, which taught me what it takes to keep customers coming back. Off the keyboard: basketball, cooking, a growing fragrance collection, and a lifelong Spider-Man obsession.",
+    "photo": "/media/operator/portrait.jpg",
+    "fieldPhoto": {
+      "src": "/media/operator/stage.jpg",
+      "alt": "Angad in a black suit speaking into a microphone on stage"
+    },
     "links": {
       "email": "singa401@mcmaster.ca",
       "github": "https://github.com/angxd1",
@@ -26,7 +31,7 @@
     }
   },
   "serviceRecord": [
-    { "label": "Hackathon podiums", "value": "1", "detail": "2nd of 60 teams, ConHacks 2026" },
+    { "label": "Hackathon podium", "value": "1", "detail": "2nd of 60 teams, ConHacks 2026" },
     { "label": "Employees briefed on Azure AI", "value": "100+", "detail": "Company-wide technical briefing at CloudSynApps" },
     { "label": "Public-sector RFPs analyzed", "value": "200+", "detail": "Higher-ed market-entry research at CloudSynApps" },
     { "label": "Exec team led", "value": "10", "detail": "AWS Student Builder Group, McMaster" },
