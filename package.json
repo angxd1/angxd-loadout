@@ -13,6 +13,7 @@
     "qa:smoke": "playwright test -c qa/playwright.config.ts"
   },
   "dependencies": {
+    "motion": "^14.14.0",
     "next": "^16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
