@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { useSound } from "@/lib/audio/AudioProvider";
+import { rememberMission, type MissionRef } from "@/lib/campaign";
 import { Disclaimer } from "./Disclaimer";
 import { Emblem } from "./Emblem";
 import { HudClock } from "./HudClock";
@@ -12,10 +13,52 @@ import { useScreenTransition } from "./ScreenTransition";
 import { SoundToggle } from "./SoundToggle";
 import { Ticker } from "./Ticker";
 
-/** Screen code + where Back goes, per route. M3/M4 add their screens here. */
-const SCREENS: Record<string, { code: string; back: string }> = {
-  "/menu": { code: "SCR-01 // Main menu", back: "/" },
-};
+type Hint = { keys: string[]; label: string };
+type Screen = { code: string; back: string; hints: Hint[]; phone: ReactNode; mission?: string };
+
+const NAV_HINTS: Hint[] = [
+  { keys: ["↑", "↓"], label: "Navigate" },
+  { keys: ["Enter"], label: "Select" },
+  { keys: ["Esc"], label: "Back" },
+];
+
+/** Screen code, Back target and control hints for the current route. */
+function resolveScreen(pathname: string, missions: MissionRef[]): Screen {
+  if (pathname === "/campaign") {
+    return {
+      code: "SCR-02 // Campaign",
+      back: "/menu",
+      hints: [
+        { keys: ["↑", "↓"], label: "Navigate" },
+        { keys: ["Enter"], label: "Open briefing" },
+        { keys: ["Esc"], label: "Main menu" },
+      ],
+      phone: "Tap to open",
+    };
+  }
+  const slug = /^\/campaign\/([^/]+)$/.exec(pathname)?.[1];
+  const mission = slug ? missions.find((m) => m.slug === slug) : undefined;
+  if (mission) {
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return {
+      code: `SCR-02.${mission.pos} // ${mission.code}`,
+      back: "/campaign",
+      hints: [
+        { keys: ["←", "→"], label: "Prev / next" },
+        { keys: ["Esc"], label: "Campaign" },
+      ],
+      phone: (
+        <>
+          Mission <span className="text-data tabular-nums">{pad(mission.pos)}</span> /{" "}
+          <span className="text-data tabular-nums">{pad(missions.length)}</span>
+        </>
+      ),
+      mission: mission.slug,
+    };
+  }
+  if (pathname === "/menu") return { code: "SCR-01 // Main menu", back: "/", hints: NAV_HINTS, phone: "Tap to select" };
+  return { code: "SCR // Loadout", back: "/menu", hints: NAV_HINTS, phone: "Tap to select" };
+}
 
 type HudChromeProps = {
   name: string;
@@ -24,6 +67,7 @@ type HudChromeProps = {
   city?: string;
   buildLabel: string;
   tickerLines: string[];
+  missions: MissionRef[];
   children: ReactNode;
 };
 
@@ -53,14 +97,15 @@ export function RecruiterLink({ compactOnPhone = false }: { compactOnPhone?: boo
  * name + role top-left; recruiter mode, sound and ESC BACK top-right; ticker,
  * screen code, control hints, clock and build bottom. Phone: a fixed bottom bar.
  */
-export function HudChrome({ name, role, timezone, city, buildLabel, tickerLines, children }: HudChromeProps) {
+export function HudChrome({ name, role, timezone, city, buildLabel, tickerLines, missions, children }: HudChromeProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { play } = useSound();
   const transition = useScreenTransition();
-  const screen = SCREENS[pathname] ?? { code: "SCR // Loadout", back: "/menu" };
+  const screen = resolveScreen(pathname, missions);
 
   const goBack = () => {
+    if (screen.mission) rememberMission(screen.mission);
     play("back");
     transition(() => router.push(screen.back));
   };
@@ -105,16 +150,14 @@ export function HudChrome({ name, role, timezone, city, buildLabel, tickerLines,
         <div className="mx-auto grid h-10 max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-4 border-t border-line px-6 font-mono text-[11px] tracking-[0.08em] uppercase lg:px-8">
           <span className="text-text-2">{screen.code}</span>
           <span className="flex items-center gap-6 text-text-1">
-            <span className="hidden items-center gap-1.5 pointer-fine:flex">
-              <KeyCap>↑</KeyCap>
-              <KeyCap>↓</KeyCap> Navigate
-            </span>
-            <span className="hidden items-center gap-1.5 pointer-fine:flex">
-              <KeyCap>Enter</KeyCap> Select
-            </span>
-            <span className="hidden items-center gap-1.5 pointer-fine:flex">
-              <KeyCap>Esc</KeyCap> Back
-            </span>
+            {screen.hints.map((h) => (
+              <span key={h.label} className="hidden items-center gap-1.5 pointer-fine:flex">
+                {h.keys.map((k) => (
+                  <KeyCap key={k}>{k}</KeyCap>
+                ))}{" "}
+                {h.label}
+              </span>
+            ))}
             <span className="hidden pointer-coarse:inline">Tap select · ‹ Back</span>
           </span>
           <span className="flex items-center justify-end gap-2 text-text-2">
@@ -143,7 +186,7 @@ export function HudChrome({ name, role, timezone, city, buildLabel, tickerLines,
           ‹ Back
         </button>
         <span aria-hidden="true" className="font-mono text-[11px] tracking-[0.08em] text-text-2 uppercase">
-          Tap to select
+          {screen.phone}
         </span>
         <span className="px-3">{timezone ? <HudClock timezone={timezone} compact /> : null}</span>
       </nav>
