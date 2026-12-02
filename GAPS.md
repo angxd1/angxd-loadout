@@ -1,201 +1,102 @@
 # GAPS — what's missing from your portfolio
-Last audited: 2026-12-02 (end of Milestone 1)  ·  34 gaps (11 P1, 13 P2, 10 P3)
+Last audited: 2026-12-02 (re-audit after your answers)  ·  14 gaps (8 P1, 4 P2, 2 P3) + 6 deferred items
 
-Answers can be rough notes. The builder will write them up in your voice. Nothing below gets invented: if you skip a question, that field stays hidden on the site.
+Thanks for the answers. Your bio, portrait, stage photo and the Dextera story, video and photos are all live. What's left is mostly **"is this right?"** Where the builder had to infer wording, it's quoted below so you can say "yes" or fix it. `npm run content:check` passes, and 15 unfilled fields are hidden on the site (no "TODO" text shows anywhere).
 
-## P1 — Fill this week
+## P1 — Confirm this week (one-word answers are fine)
 
-### Operator (bio / photo)
-1. **Bio:** Give 3–5 rough facts you'd want a recruiter to read: what you love building, what drives you, and anything outside code besides barbering. It will be written in your voice around the barber-to-builder story (30+ recurring clients, 2023–2025). The About section has no bio right now, only a placeholder badge.
-   - Why: The bio is the only place a recruiter gets your story and motivation. Without it, the About section is a name card with numbers.
-   - Example: "Love backend work where data moves in real time. Got into cloud through AWS SBG. Ran my barbering business to pay for school. Outside code: gym, soccer."
-2. **Portrait photo:** Send a clear photo of you, shoulders up, in decent light. It's used in the About (BARRACKS) section and in recruiter mode.
-   - Why: A real face makes the profile memorable and trustworthy. Right now there's an "AS" monogram placeholder.
-   - Example: `portrait.jpg`, phone photo is fine, plain background, at least 800px wide.
+### Operator
+1. **Headline:** The hero still says **"Backend & Cloud Developer · CS @ McMaster"** (role: "Backend & Cloud Developer"), but your bio and status now say full-stack. Should it become **"Full-Stack & Cloud Developer"**, stay as it is, or something else?
+   - Why: The headline is the first thing a recruiter reads, and it should match the roles you're applying for.
+   - Example: "Change to Full-Stack & Cloud Developer."
+2. **Stage photo caption:** Where was the stage photo (`stage.jpg`, you in a black suit at a microphone) taken, and what were you doing? It has no caption right now.
+   - Why: "Presenting at X" turns a nice photo into proof that you can present.
+   - Example: "Presenting Dextera at the ConHacks 2026 closing ceremony."
 
-### Mission 01 — Dextera (flagship)
-3. **Your part:** What did *you* personally own on Dextera? For example the WebSocket server, the serial bridge and calibration, the Express/Postgres API, or the mini-games. The repo is on Athrav's GitHub, so the site has to say clearly what was yours.
-   - Why: Recruiters screen team projects for individual contribution. "4-person team" with no owner reads as "was present".
-   - Example: "I built the serial bridge and the WebSocket server; co-wrote the Postgres schema."
-4. **Lesson / story (debrief):** What's one honest lesson or story from the build? For example, getting moved out of your study room mid-hackathon and still placing 2nd of 60.
-   - Why: A short story is what interviewers remember, and it gives them an easy opening question.
-   - Example: "Lost our room at 2am, rebuilt the setup in a hallway; learned to keep the hardware demo path minimal and portable."
-5. **Live demo or video:** Is there a demo video, Devpost video, recording or deployed link?
-   - Why: A 60-second video of the glove driving the dashboard is the strongest proof on the whole site.
-   - Example: `https://youtu.be/...` or "Devpost video only" or "none".
-6. **Dextera photos:** Send a photo of the glove hardware, a screenshot of the clinician dashboard, and a team or ConHacks podium photo if you have one.
-   - Why: The flagship card has no visuals. Hardware photos stand out among a pile of web-app-only portfolios.
-   - Example: `glove.jpg`, `dashboard.png`, `team.jpg`.
+### Mission 01 — Dextera
+3. **Role:** Is this accurate? *"Worked across the full stack with a focus on frontend UI/UX — the patient portal, rehab games and clinician dashboard — and helped build the ESP32 sensor glove itself."* Did you work on **all three** (patient portal, games and clinician dashboard)?
+   - Why: An interviewer will ask you to go deep on anything listed here.
+   - Example: "Yes" or "Drop the patient portal, I mostly did the games and the dashboard."
 
-### Mission 04 — MemoLens (currently a name and stack row only)
-7. **What it does, and what you built:** In one sentence, what does MemoLens do? What did you build in it, and was it solo or a team?
-   - Why: It's your most backend-heavy stack (FastAPI, WebSockets, Redis, Postgres, Docker) and it's invisible right now. It's exactly what a backend/cloud recruiter is looking for.
-   - Example: "MemoLens lets users ___. Solo. I built the FastAPI service, the WebSocket push layer and the Docker Compose setup."
-8. **Architecture:** How do FastAPI, WebSockets, Redis, PostgreSQL and Docker fit together? Rough arrows are fine.
-   - Why: This fills the data-flow diagram that every other mission card has, and it shows systems thinking.
-   - Example: "Client → FastAPI (REST) → Postgres; Redis pub/sub → WebSocket server → client; all in Docker Compose."
-9. **Repo / demo links:** Is there a public repo, and is there a demo link or video?
-   - Why: Without a link, a recruiter can't verify the project, and it stays in the small "additional ops" row.
-   - Example: `https://github.com/angxd1/memolens`, demo: none.
+### Mission 02 — MemoLens
+4. **Role (taken from your commits):** Is this accurate? *"Built much of the backend and real-time layer: the WebSocket live-event feed, caregiver auth and invites, object tracking and the reminder engine, Celery workers, the Docker Compose stack, and the seed, deploy-check and end-to-end smoke-test tooling."*
+   - Why: This is your strongest backend claim on the site, so it has to be exactly right.
+   - Example: "Yes" or "Athrav did the Celery workers; the rest is mine."
+5. **Debrief (drafted for you, please edit or approve):** *"MemoLens taught me that real-time is a promise, not a feature. A caregiver watching a live feed notices a two-second lag instantly, so every hop (camera, detection, database, socket) has to earn its place. It also taught me to write the smoke test before the demo, not after the demo breaks."*
+   - Why: It's in your voice on the site, so it should sound like you and be true.
+   - Example: "Approve" or a rewrite.
 
-### Mission 02 — Doceo
-10. **Repo link:** Is Doceo public? Is it on your GitHub or a teammate's?
-    - Why: Doceo has no links at all. A project with no code link gets skimmed past.
-    - Example: `https://github.com/angxd1/doceo` (mine) or `github.com/<teammate>/doceo` (teammate's).
+### Mission 03 — Doceo
+6. **Role, team size and event:** Is this role accurate? *"Built Exam Cram mode end to end (a FastAPI service and Next.js page that turn uploaded course material into focused study plans and practice prompts) and the voice feature that lets learners talk to the tutor mid-lesson."* Also: how big was the team (the repo shows 3 contributors), and **which hackathon** was it? The site currently just says "Hackathon build".
+   - Why: A named event and team size make it read as a real build, not a side note.
+   - Example: "Role yes. 3-person team. <Hackathon name> <year>."
 
-### Mission 03 — Data Health Console
-11. **Repo and demo links:** What's the repo link? Is it deployed (Streamlit Community Cloud?) so someone can upload a CSV and see a score?
-    - Why: Data Health Console is the easiest project for a recruiter to try in 30 seconds, but it has no links at all.
-    - Example: repo `https://github.com/angxd1/data-health-console`, demo `https://<app>.streamlit.app`.
+### Mission 04 — LevelDub
+7. **Role, and the missing commits:** Is this accurate? *"Shaped the UI/UX across all three pages (home, loading and player) and owned the loading experience: a cinematic flight whose jet tracks the dub job's real progress."* The repo has **no commits from angxd1**, so a recruiter who checks won't see your work. Did you commit under a different account or email, or pair on Athrav's machine? Is there a Figma file, branch or PR you could link?
+   - Why: A claim that the repo can't back up is a risk in an interview. Even one line of context ("designed in Figma, Athrav committed") fixes that.
+   - Example: "Committed from my school laptop under a different email; Figma: <link>."
+
+### Squads — AWS Student Builder Group
+8. **Same chapter?** Is this accurate? *"Rose from First-Year Representative and Cloud Engineer (AWS Cloud Club, Nov 2025) to chapter President in six months (May 2026)."* Is AWS Student Builder Group the same chapter as AWS Cloud Club, renamed? If so, should the OpenClaw mission's event label (currently "AWS Cloud Club workshop") stay as is, since that was the name at the time, or change to AWS SBG?
+   - Why: "Rose to President" only works if it's the same organization, and the two names on the site should line up.
+   - Example: "Same chapter, renamed in 2026. Keep 'AWS Cloud Club' on OpenClaw."
 
 ## P2 — Strongly recommended
 
-### Operator
-12. **Status line:** Is "Open to Summer 2027 co-op — backend, cloud, AI/ML, data" right? Should it add locations or a remote preference? Also, is it 4 months or are 8 months possible?
-    - Why: Recruiters filter on location and term length first. Saying this up front saves a screening email.
-    - Example: "Yes. Toronto/GTA, Waterloo or remote; open to relocating; 4 or 8 months."
+### Mission 05 — Data Health Console
+9. **Make the Streamlit app public?** The repo README links a Streamlit app, but it redirects to a login page. If you set it to public in Streamlit Community Cloud, the site gets a live demo link.
+   - Why: It's the only project a recruiter can try in 30 seconds without signing up or watching a video.
+   - Example: "Made it public: https://<app>.streamlit.app" or "Keep it private."
+10. **Screenshot:** Run it locally, upload any CSV and take a screenshot of the score and warnings view. It doesn't need to be deployed for this.
+    - Why: Right now the card has no visual, and the score screen explains the project at a glance.
+    - Example: `score.png`, a full-window screenshot.
 
-### Mission 02 — Doceo
-13. **Demo link or video:** Is there a deployed link or a screen recording of a lesson playing?
-    - Why: The animated whiteboard with synced narration is very visual, and it's hard to appreciate from text.
-    - Example: `https://doceo.vercel.app` or a Loom/YouTube link.
-14. **Context / outcome:** Was it built for a hackathon, a course, or on your own? Solo or team? Did anyone use it, or did it win anything?
-    - Why: The outcome field is empty. Without context, a recruiter can't judge the scope or your role.
-    - Example: "Built at ___ hackathon, team of 3, I did the FastAPI + SSE backend; ~20 classmates tried it."
-15. **Lesson:** What's one line on what you learned?
-    - Why: The debrief field is empty, and it gives interviewers something to ask about.
-    - Example: "Keeping narration and whiteboard in sync taught me to treat the LLM output as a typed event stream."
+### Mission 04 — LevelDub
+11. **Debrief:** One honest lesson or story from building LevelDub. This is the only finished mission with no debrief.
+    - Why: Debriefs are what interviewers open with, and this one would show design and UX judgement.
+    - Example: "Users stared at a spinner for 90 seconds, so I made the wait the show: the jet's position is real progress. Lesson: a long wait is fine if it's honest."
 
-### Mission 03 — Data Health Console
-16. **Context / outcome:** Why did you build it? Solo or team? Any users, results, or a dataset you tested it on?
-    - Why: The outcome field is empty. A concrete use ("caught 12% duplicate rows in X") turns a tool into a result.
-    - Example: "Solo, built after a stats course dataset broke my model; tested on 15 Kaggle datasets."
-17. **Lesson:** What's one line on what you learned?
-    - Why: The debrief field is empty.
-    - Example: "Designing the penalty weights taught me that a single score needs a breakdown or nobody trusts it."
-
-### Mission 04 — MemoLens
-18. **Numbers:** Do you have any real numbers, like latency, users, concurrent connections or messages per second? "None measured" is a fine answer.
-    - Why: Real metrics on a backend project are the strongest signal for backend roles. Nothing will be made up.
-    - Example: "Load-tested 200 concurrent WebSocket clients, p95 ~80ms" or "none measured".
-
-### Mission 05 — OpenClaw on AWS
-19. **Attendance:** Roughly how many students came to the workshop?
-    - Why: The outcome field is empty, and a number turns "ran a workshop" into evidence of leadership.
-    - Example: "~40 attended, ~25 got an agent running on EC2."
-20. **Repo or workshop materials:** Is there a link to the repo, slides or workshop guide?
-    - Why: OpenClaw has no links. Public teaching material shows you can explain cloud deployment clearly.
-    - Example: `https://github.com/angxd1/openclaw-workshop` or a Google Slides link.
-
-### Squads (experience)
-21. **Blueprint McMaster:** What can you share about what you've built so far, with no confidential details? For example the stack, a feature you shipped, or the kind of service.
-    - Why: The current bullets describe the team, not your work. One technical bullet makes this your most current backend role.
-    - Example: "Building REST endpoints in Node/Express + Postgres for the volunteer-scheduling module."
-22. **CloudSynApps:** Did you build or prototype anything technical beyond the RFP research and the Azure briefing? For example scripts, a dashboard, or an Azure AI demo.
-    - Why: The role is titled "Software Engineer Intern", but every bullet is research or a presentation. A technical bullet backs up the title.
-    - Example: "Wrote a Python script to scrape and tag RFPs" or "no, research only".
-23. **AWS Cloud Club (Nov 2025 – May 2026):** This appeared on your old site. What was your role? Should it be a separate entry, or folded into AWS SBG? The dates overlap in May 2026.
-    - Why: It shows your leadership growing over time (member to president), and recruiters like that.
-    - Example: "VP Technical; fold into AWS SBG as 'previously VP Technical, AWS Cloud Club'."
-
-### Media
-24. **Project screenshots:** Send one screenshot each of Doceo (a whiteboard lesson mid-play), Data Health Console (the score/report view) and MemoLens (main UI or a terminal/architecture shot).
-    - Why: Every mission card currently shows only a diagram. One real screenshot per project proves it runs.
-    - Example: `doceo-whiteboard.png`, `dhc-score.png`, `memolens.png`.
+### Links — GitHub profile
+12. **Pin your team repos:** Dextera, MemoLens, Doceo and LevelDub all live on Athrav's GitHub. Pin the ones you've committed to (GitHub lets you pin repos you've contributed to) on github.com/angxd1, next to Data-Analyzer.
+    - Why: Recruiters click your GitHub from the resume. Right now they'll see very little of your best work there.
+    - Example: "Done, pinned Dextera, MemoLens, Doceo and Data-Analyzer."
 
 ## P3 — Nice to have
+13. **Repo name:** The Data Health Console repo is called `Data-Analyzer`. Rename it to `data-health-console`, or keep it? GitHub redirects the old URL either way.
+    - Why: The site and the repo use different names, which looks like two different projects.
+    - Example: "Renamed" or "Keep."
+14. **Team sizes for MemoLens and LevelDub:** How many people were on each? The site doesn't say.
+    - Why: It frames your role. "4 of us; I owned the real-time layer" reads clearly.
+    - Example: "MemoLens 4, LevelDub 3."
 
-### Missions
-25. **MemoLens lesson:** What's one line on what you learned?
-    - Why: It completes the debrief field.
-    - Example: "Learned when to use Redis pub/sub vs. polling Postgres."
-26. **OpenClaw lesson:** What's one line on what you learned from teaching it?
-    - Why: It completes the debrief field and shows you can reflect as a leader.
-    - Example: "Half the room got stuck on SSH keys; next time I'd pre-provision instances."
-27. **OpenClaw photo:** Do you have a photo from the workshop, such as you presenting or the room?
-    - Why: It's visual proof of leadership, and it fills the empty media slot.
-    - Example: `workshop.jpg`.
-
-### Wording sign-off (flagged by art director)
-28. **Service record label:** The stat reads "1 / Hackathon podiums". Should it switch to the singular, "Hackathon podium"?
-    - Why: "1 podiums" reads like a typo to a careful reader.
-    - Example: "Yes, singular" or "keep plural".
-29. **Skills group label:** The soft-skills group is called "Perks" (game styling). Should it be renamed to "Strengths"?
-    - Why: "Perks" can read as employee perks to a recruiter skimming recruiter mode.
-    - Example: "Rename to Strengths" or "keep Perks".
-
-### Certifications
-30. **AWS Cloud Practitioner:** What's your target exam date? Tell us when you pass, too.
-    - Why: "In progress" with a date looks planned. Without one it can look stalled.
-    - Example: "Booked for Jan 2027."
-
-### Other projects
-31. **LevelDub** (re-voices YouTube/mp4 videos at a learner's level, with voice Q&A): Should it be on the site? Is it finished? Is there a link, and what did you own?
-    - Why: A sixth project with an AI/media angle could fill out the AI/ML side of your status line.
-    - Example: "Yes, finished, github.com/angxd1/leveldub, I built the transcription + TTS pipeline."
-32. **Anything else:** Is there any other project worth adding?
-    - Why: To make sure your strongest work is on the site.
-    - Example: "No" or "<name>, one line, link".
-
-### Links & housekeeping
-33. **Archive old repo:** The site now deploys from `github.com/angxd1/angxd-loadout`. Do you want to archive the old `github.com/angxd1/angad-portfolio` repo, so recruiters browsing your GitHub don't find a stale portfolio?
-    - Why: Two portfolio repos on your profile looks messy, and the old one may show outdated info.
-    - Example: "Yes, archive it" or "keep it public".
-34. **Resume:** The site serves a web copy of your resume (`/Angad_Singh_Resume.pdf`) without your phone number. Is it current? Send a new PDF whenever your resume changes.
-    - Why: If the resume and the site disagree, recruiters lose trust.
-    - Example: "Current" or attach a new PDF.
+## Deferred — your plan, no action needed now
+- **MemoLens:** demo link and a caregiver live-feed screenshot after you deploy it. Add a usage or latency number then if you have one.
+- **Doceo:** demo link and a whiteboard screenshot after you finish and deploy it (about 80% done).
+- **LevelDub:** demo link and a loading-flight screenshot after you deploy it.
+- **Blueprint McMaster:** project details later, once you can share them.
+- **AWS Cloud Practitioner:** update to passed (with date) after your January 2027 exam.
+- **OpenClaw:** no photo, and the card is designed to work without one.
 
 ## Photos & media to send
-`public/media/` doesn't exist yet. Send the files and the builder will place them.
-- [ ] `operator/portrait.jpg`: you, shoulders up, good light. Appears in About (BARRACKS) and the recruiter mode header. **P1**
-- [ ] `missions/dextera/glove.jpg`: the smart-glove hardware (ESP32 + flex sensors). Appears on the Dextera mission card and in the debrief. **P1**
-- [ ] `missions/dextera/dashboard.png`: the clinician dashboard with live finger data. Appears on the Dextera mission card. **P1**
-- [ ] `missions/dextera/team.jpg`: the team or the ConHacks 2026 podium. Appears in the Dextera debrief. **P1**
-- [ ] `missions/doceo/whiteboard.png`: a whiteboard lesson mid-playback. Appears on the Doceo card. **P2**
-- [ ] `missions/data-health-console/score.png`: the 0–100 score and report view. Appears on the Data Health Console card. **P2**
-- [ ] `missions/memolens/screenshot.png`: the main UI, or a terminal/architecture shot. Appears on the MemoLens card. **P2**
-- [ ] `missions/openclaw/workshop.jpg`: you presenting, or the workshop room. Appears on the OpenClaw card. **P3**
-- [ ] Optional demo videos (links are fine, no files needed): Dextera, Doceo, Data Health Console.
+- [ ] `score.png` — Data Health Console score + warnings screen — Mission 05 card and detail page (P2)
+- [ ] `memolens/screenshot.png` — live caregiver feed — Mission 02 (deferred, after deploy)
+- [ ] `doceo/whiteboard.png` — a lesson mid-playback on the whiteboard — Mission 03 (deferred, after deploy)
+- [ ] `leveldub/flight.png` — loading flight with the jet over the globe — Mission 04 (deferred, after deploy)
 
 ## Reply template (copy, fill, paste back)
 ```
-P1
-1. Bio facts: ___
-2. Portrait: [attached / coming by ___]
-3. Dextera — my part: ___
-4. Dextera — lesson/story: ___
-5. Dextera — demo/video link: ___ (or none)
-6. Dextera photos: glove [ ] dashboard [ ] team/podium [ ]
-7. MemoLens — what it does: ___ / what I built: ___ / solo or team: ___
-8. MemoLens — architecture: ___
-9. MemoLens — repo: ___ / demo: ___
-10. Doceo — repo: ___ (mine / teammate's)
-11. Data Health Console — repo: ___ / demo: ___
-
-P2
-12. Status line: [keep as is / change to ___]; locations/remote: ___; term length: ___
-13. Doceo — demo/video: ___
-14. Doceo — context (hackathon/course/own), solo/team, users/awards: ___
-15. Doceo — lesson: ___
-16. Data Health Console — why built, solo/team, results: ___
-17. Data Health Console — lesson: ___
-18. MemoLens — numbers: ___ (or none measured)
-19. OpenClaw — attendance: ___
-20. OpenClaw — repo/materials link: ___
-21. Blueprint — what I've built: ___
-22. CloudSynApps — anything technical: ___ (or research only)
-23. AWS Cloud Club — role: ___; [separate entry / fold into AWS SBG]
-24. Screenshots: Doceo [ ] Data Health Console [ ] MemoLens [ ]
-
-P3
-25. MemoLens — lesson: ___
-26. OpenClaw — lesson: ___
-27. OpenClaw photo: [attached / none]
-28. "Hackathon podiums" → [singular / keep]
-29. "Perks" → [Strengths / keep / other: ___]
-30. AWS CCP target date: ___
-31. LevelDub — [add / skip]; finished? ___; link: ___; my part: ___
-32. Other projects: ___
-33. Archive angxd1/angad-portfolio: [yes / no]
-34. Resume: [current / new PDF attached]
+1. Headline: keep / change to ________
+2. Stage photo: ________ (event, what you were doing)
+3. Dextera role: yes / fix: ________
+4. MemoLens role: yes / fix: ________
+5. MemoLens debrief: approve / rewrite: ________
+6. Doceo role: yes / fix: ________ · team size: __ · hackathon: ________
+7. LevelDub role: yes / fix: ________ · why no commits: ________ · link (Figma/PR): ________
+8. AWS SBG = renamed AWS Cloud Club? yes / no · OpenClaw label: keep / change to AWS SBG
+9. Data Health Console Streamlit: public at ________ / keep private
+10. score.png: attached / skip
+11. LevelDub debrief: ________
+12. Pinned repos on GitHub: done / skip
+13. Rename Data-Analyzer: yes / keep
+14. Team sizes: MemoLens __ · LevelDub __
 ```
