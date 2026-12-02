@@ -1,6 +1,7 @@
 import { Label } from "@/components/hud/Label";
 import { Readout } from "@/components/hud/Readout";
 import { Frame } from "@/components/hud/Frame";
+import { keepSegments } from "@/components/hud/NoBreak";
 import { filled, filledList, shortSchool, splitStatus, type Operator } from "@/lib/content";
 import { ContactActions } from "./ContactActions";
 import { ProofBar } from "./ProofBar";
@@ -15,7 +16,6 @@ export function Hero({ operator }: { operator: Operator }) {
     filled(operator.location) && { key: "Location", value: operator.location },
     filled(operator.school) && { key: "School", value: shortSchool(operator.school) },
     filled(operator.graduation) && { key: "Grad", value: operator.graduation },
-    status?.detail && { key: "Focus", value: status.detail },
   ].filter((r): r is { key: string; value: string } => Boolean(r));
 
   return (
@@ -29,7 +29,7 @@ export function Hero({ operator }: { operator: Operator }) {
           >
             {operator.name}
           </h1>
-          <p className="mt-3 text-[17px] font-medium text-text-1 sm:text-xl">{headline}</p>
+          <p className="mt-3 text-[17px] font-medium text-text-1 sm:text-xl">{keepSegments(headline)}</p>
           {status ? (
             <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
               <StatusChip>{status.headline}</StatusChip>
