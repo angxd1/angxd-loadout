@@ -43,7 +43,7 @@ export function Loader({ lines, subject, segments = 20, startMs = 200, fillMs = 
           {Array.from({ length: segments }, (_, i) => (
             <span key={i} className="relative">
               {i > 0 && i % 5 === 0 ? <span className="absolute -top-[3px] -left-[3px] h-[11px] w-px bg-line-strong" /> : null}
-              <span className="loader-seg block h-2 w-[13px] bg-line sm:w-5" style={{ animationDelay: `${startMs + (i + 1) * segStep}ms` }} />
+              <span className="loader-seg block h-2 w-[11px] bg-line sm:w-5" style={{ animationDelay: `${startMs + (i + 1) * segStep}ms` }} />
             </span>
           ))}
         </span>
