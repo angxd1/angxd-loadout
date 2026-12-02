@@ -73,7 +73,7 @@ Dark, desaturated, metallic. One warm accent for selection, one cool accent for 
 | `--line-strong` | `#44505C` | active frames, tick marks |
 | `--text-0` | `#E8EDF2` | primary text |
 | `--text-1` | `#A7B2BD` | secondary text |
-| `--text-2` | `#6B7782` | labels, meta |
+| `--text-2` | `#7A8691` | labels, meta (was #6B7782; raised to pass AA 4.5:1 on all three backgrounds) |
 | `--accent` | `#F5A524` | **selection / focus / primary CTA** (amber) |
 | `--accent-dim` | `#F5A52433` | selection bar fill |
 | `--data` | `#5CE1E6` | numbers, live data, stats (cyan) |
