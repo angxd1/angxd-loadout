@@ -97,7 +97,7 @@ export function HudChrome({ name, role, timezone, city, buildLabel, tickerLines,
         </div>
       </header>
 
-      <div className="flex-1 pb-20 md:pb-0">{children}</div>
+      <div className="flex-1">{children}</div>
 
       {/* Desktop / tablet bottom HUD */}
       <footer className="hidden border-t border-line md:block">
@@ -128,7 +128,7 @@ export function HudChrome({ name, role, timezone, city, buildLabel, tickerLines,
       </footer>
 
       {/* Phone: disclaimer in flow, then a fixed control bar */}
-      <div className="px-4 pb-6 md:hidden">
+      <div className="px-4 pt-6 pb-[calc(72px+env(safe-area-inset-bottom))] md:hidden">
         <Disclaimer />
       </div>
       <nav
