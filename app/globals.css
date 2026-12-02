@@ -300,7 +300,7 @@ html[data-boot="done"] .boot-overlay {
     transition-duration: 0.01ms !important;
   }
   .blink { animation: none; }
-  .ticker { display: none !important; }
+  .ticker > :not(ul) { display: none !important; }
   .boot-overlay { display: none; }
   .title-wordmark::after { display: none; }
 }
