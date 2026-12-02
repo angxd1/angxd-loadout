@@ -232,12 +232,12 @@
   ],
   "loadout": {
     "primary": { "label": "Languages", "items": ["Python", "TypeScript", "JavaScript", "Java", "C", "SQL"] },
-    "secondary": { "label": "Frameworks", "items": ["React", "Next.js", "Node.js", "Express", "FastAPI", "Streamlit", "Tailwind CSS"] },
-    "cloudSupport": { "label": "Cloud & Data", "items": ["AWS (EC2, S3)", "Microsoft Azure", "PostgreSQL", "SQLite", "Redis", "Docker", "Pandas", "NumPy"] },
+    "secondary": { "label": "Frameworks", "items": ["React", "Next.js", "Node.js", "Express", "FastAPI", "Streamlit", "Tailwind CSS", "three.js"] },
+    "cloudSupport": { "label": "Cloud & Data", "items": ["AWS (EC2, S3)", "Microsoft Azure", "PostgreSQL", "SQLite", "Redis", "Docker", "Celery", "GitHub Actions", "Pandas", "NumPy"] },
     "tactical": { "label": "Realtime, AI & Tools", "items": ["WebSockets", "SSE", "REST APIs", "OpenAI API", "Gemini API", "MediaPipe", "Git", "Pytest"] },
     "perks": { "label": "Perks", "items": ["Leads workshops", "Presented to 100+", "Ran a business", "Hackathon podium finisher"] }
   },
   "certifications": [
-    { "name": "AWS Certified Cloud Practitioner", "status": "IN PROGRESS" }
+    { "name": "AWS Certified Cloud Practitioner", "status": "IN PROGRESS", "target": "January 2027" }
   ]
 }
