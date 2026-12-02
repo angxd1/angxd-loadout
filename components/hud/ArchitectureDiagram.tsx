@@ -53,9 +53,9 @@ export function ArchitectureDiagram({ nodes, figure, packet = true, className = 
                     <span aria-hidden="true" className="font-mono text-[11px] text-text-2">
                       N{pad2(i + 1)}
                     </span>
-                    <span className="min-w-0 flex-1 font-mono text-[13px] font-medium tracking-[0.04em] text-text-0 uppercase">{node}</span>
-                    {i === 0 && nodes.length > 1 ? <span className="font-mono text-[11px] text-data">In</span> : null}
-                    {i === last && nodes.length > 1 ? <span className="font-mono text-[11px] text-data">Out</span> : null}
+                    <span className="min-w-0 flex-1 font-mono text-[13px] font-medium tracking-[0.06em] text-text-0 uppercase">{node}</span>
+                    {i === 0 && nodes.length > 1 ? <span className="font-mono text-[11px] tracking-[0.08em] text-data uppercase">In</span> : null}
+                    {i === last && nodes.length > 1 ? <span className="font-mono text-[11px] tracking-[0.08em] text-data uppercase">Out</span> : null}
                   </span>
                 </li>
               </Fragment>
