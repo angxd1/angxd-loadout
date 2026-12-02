@@ -59,7 +59,8 @@
       ],
       "architecture": ["ESP32 flex sensors", "Serial bridge (calibration)", "Node/Express API", "PostgreSQL", "WebSocket server", "React clinician dashboard"],
       "debrief": "TODO: one honest lesson (e.g. the team got kicked out of its study room mid-hackathon and had to relocate and keep building).",
-      "note": "Hackathon prototype — not deployed with real patients. Do not imply clinical use.",
+      "note": "Hackathon prototype — not deployed with real patients.",
+      "_editorNote": "Do not imply clinical use anywhere on the site.",
       "media": ["TODO: /media/missions/dextera/glove.jpg", "TODO: /media/missions/dextera/dashboard.png", "TODO: /media/missions/dextera/team.jpg"],
       "links": {
         "code": "https://github.com/athravseruwam07/dextera",

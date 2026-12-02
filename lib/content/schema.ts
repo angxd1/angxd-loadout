@@ -67,6 +67,8 @@ export const missionSchema = z.object({
   architecture: z.array(text).optional(),
   debrief: text.optional(),
   note: text.optional(),
+  /** Guidance for whoever edits copy. Never rendered. */
+  _editorNote: text.optional(),
   media: z.array(text).optional(),
   links: missionLinksSchema.optional(),
 });
