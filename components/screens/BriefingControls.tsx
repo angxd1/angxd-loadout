@@ -57,7 +57,10 @@ export function BriefingControls({ slug, prev, next }: { slug: string; prev: str
       }
     };
     window.addEventListener("keydown", onKey);
+    // Marks the briefing's keys as live (tests wait on this instead of sleeping).
+    document.documentElement.dataset.briefing = slug;
     return () => {
+      delete document.documentElement.dataset.briefing;
       window.removeEventListener("keydown", onKey);
       stamp?.removeEventListener("animationend", onLand);
     };
