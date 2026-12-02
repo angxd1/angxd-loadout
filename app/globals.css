@@ -15,6 +15,10 @@
   --data: #5ce1e6;
   --ok: #4ade80;
   --alert: #ff4d4d;
+  /* Motion curves (M2 brief §3). */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.64, 0, 0.78, 0);
+  --ease-snap: cubic-bezier(0.2, 0.9, 0.3, 1.25);
   color-scheme: dark;
 }
 
@@ -52,6 +56,12 @@ html {
 .chamfer {
   clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
 }
+.chamfer-10 {
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+.chamfer-14 {
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+}
 .chamfer-sm {
   clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
 }
@@ -80,6 +90,26 @@ html {
   background:
     repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 2px),
     radial-gradient(ellipse at center, transparent 60%, rgb(0 0 0 / 0.4) 100%);
+}
+
+/* Static 3% film noise, Loadout routes only (§6). */
+.hud-noise {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.03;
+  mix-blend-mode: overlay;
+  background-size: 160px 160px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* 16px schematic grid used behind data-only preview bands. */
+.hud-grid {
+  background-image:
+    linear-gradient(to right, rgb(42 51 60 / 0.4) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(42 51 60 / 0.4) 1px, transparent 1px);
+  background-size: 16px 16px;
 }
 
 @media (prefers-reduced-motion: reduce) {
