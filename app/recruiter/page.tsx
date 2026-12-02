@@ -9,11 +9,17 @@ import { SkillsSection, skillGroups } from "@/components/recruiter/SkillsSection
 import { TopBar, type NavItem } from "@/components/recruiter/TopBar";
 import { content, getMissions } from "@/lib/content";
 import { FULL_EXPERIENCE_LIVE } from "@/lib/flags";
+import { baseMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = {
   title: { absolute: `${content.operator.name} — ${content.operator.role}` },
   alternates: { canonical: "/recruiter" },
-  openGraph: { url: "/recruiter" },
+  // Child openGraph replaces the parent's, so re-include the base fields + the OG image route.
+  openGraph: {
+    ...baseMetadata.openGraph,
+    url: "/recruiter",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: `${content.operator.name} — ${content.operator.role}` }],
+  },
 };
 
 /** Recruiter mode: plain, fast, server-rendered. No boot, sound, motion or API. */
