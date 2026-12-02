@@ -36,6 +36,9 @@ export function Hero({ operator }: { operator: Operator }) {
               {status.detail ? <span className="text-sm text-text-2 capitalize-first">{status.detail}</span> : null}
             </div>
           ) : null}
+          {filled(operator.availability) ? (
+            <p className="mt-3 font-mono text-xs tracking-[0.08em] text-text-1 uppercase">{keepSegments(operator.availability)}</p>
+          ) : null}
         </div>
         {readout.length > 0 ? (
           <div className="hidden lg:col-span-4 lg:block">
