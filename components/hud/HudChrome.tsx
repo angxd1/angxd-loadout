@@ -100,7 +100,7 @@ export function HudChrome({ name, role, timezone, city, buildLabel, tickerLines,
       <div className="flex-1">{children}</div>
 
       {/* Desktop / tablet bottom HUD */}
-      <footer className="hidden border-t border-line md:block">
+      <footer className="relative z-40 hidden border-t border-line bg-bg-0 md:block">
         {pathname === "/menu" ? <Ticker lines={tickerLines} label="Status lines" /> : null}
         <div className="mx-auto grid h-10 max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-4 border-t border-line px-6 font-mono text-[11px] tracking-[0.08em] uppercase lg:px-8">
           <span className="text-text-2">{screen.code}</span>
