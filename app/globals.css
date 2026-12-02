@@ -232,6 +232,35 @@ html[data-glitch="on"] main {
 .screen-wipe-in .screen-wipe-edge { right: 0; }
 .screen-wipe-out .screen-wipe-edge { left: 0; }
 
+/* Boot overlay (§7): emblem flicker, then a 2-frame RGB split and fade at 1650–1800ms. */
+html[data-boot="skip"] .boot-overlay,
+html[data-boot="done"] .boot-overlay {
+  display: none;
+}
+.boot-overlay {
+  animation: boot-exit 150ms linear 1650ms both;
+}
+@keyframes boot-exit {
+  0%, 44% { opacity: 1; visibility: visible; }
+  100% { opacity: 0; visibility: hidden; }
+}
+.boot-glitch {
+  animation: boot-glitch 66ms steps(2, end) 1650ms both;
+}
+@keyframes boot-glitch {
+  0% { text-shadow: -2px 0 var(--alert), 2px 0 var(--data); transform: translateX(3px); }
+  100% { text-shadow: none; transform: translateX(-3px); }
+}
+.boot-emblem {
+  animation: boot-flicker 200ms steps(1, end) both;
+}
+@keyframes boot-flicker {
+  0% { opacity: 0; }
+  30% { opacity: 1; }
+  60% { opacity: 0.35; }
+  100% { opacity: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -240,6 +269,7 @@ html[data-glitch="on"] main {
   }
   .blink { animation: none; }
   .ticker { display: none !important; }
+  .boot-overlay { display: none; }
 }
 
 .capitalize-first::first-letter { text-transform: uppercase; }
