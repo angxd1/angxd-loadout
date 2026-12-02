@@ -1,5 +1,12 @@
+import content from "../content/content.json";
+
+/** Mission slugs with a real name (TODO names are hidden on the site). */
+export const MISSION_SLUGS = content.missions
+  .filter((m) => m.name.trim() !== "" && !/^todo\b/i.test(m.name.trim()))
+  .map((m) => m.slug);
+
 /** Every page route to screenshot and smoke-test. Update as milestones add screens. */
-export const ROUTES = ["/", "/menu", "/recruiter"] as const;
+export const ROUTES = ["/", "/menu", "/campaign", ...MISSION_SLUGS.map((s) => `/campaign/${s}`), "/recruiter"];
 
 /** localStorage flag that marks a returning visitor (skips the boot). */
 export const BOOTED_KEY = "loadout:booted";

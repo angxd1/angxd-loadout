@@ -1,15 +1,15 @@
 /**
  * qa:shots — screenshots against a local production build, at 1440×900 and
  * 390×844. Output: qa/screenshots/<milestone>/.
- * Usage: npm run qa:shots [-- m2]   (defaults to $QA_MILESTONE or "m2")
+ * Usage: npm run qa:shots [-- m3]   (defaults to $QA_MILESTONE or "m3")
  */
 import { spawn } from "node:child_process";
-import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { chromium, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { BOOTED_KEY, QA_BASE_URL, QA_PORT, VIEWPORTS } from "./routes";
+import { mkdir, writeFile } from "node:fs/promises";
+import { BOOTED_KEY, MISSION_SLUGS, QA_BASE_URL, QA_PORT, VIEWPORTS } from "./routes";
 
-const milestone = process.argv[2] ?? process.env.QA_MILESTONE ?? "m2";
+const milestone = process.argv[2] ?? process.env.QA_MILESTONE ?? "m3";
 const outDir = join(process.cwd(), "qa", "screenshots", milestone);
 
 type Viewport = (typeof VIEWPORTS)[number];
@@ -120,6 +120,37 @@ async function main() {
         await shot(menu, `menu-expanded-comms-${tag}`, true);
       }
 
+      // Campaign list
+      const campaign = await open(ctx, "/campaign");
+      await settle(campaign, 900);
+      await shot(campaign, `campaign-${tag}`);
+      await shot(campaign, `campaign-${tag}-full`, true);
+      if (vp.name === "desktop") {
+        const rows = campaign.locator('nav[aria-label="Missions"] li > a');
+        await rows.first().focus();
+        for (let i = 1; i < MISSION_SLUGS.length; i++) {
+          await campaign.keyboard.press("ArrowDown");
+          await settle(campaign, 500);
+          await shot(campaign, `campaign-${MISSION_SLUGS[i]}-${tag}`);
+        }
+      } else {
+        const doceo = campaign.getByRole("button", { name: /doceo/i }).first();
+        if (await doceo.count()) {
+          await doceo.tap();
+          await settle(campaign, 500);
+          await shot(campaign, `campaign-expanded-doceo-${tag}`, true);
+        }
+      }
+
+      // Briefings
+      for (const slug of MISSION_SLUGS) {
+        const page = await open(ctx, `/campaign/${slug}`);
+        await settle(page, 1200);
+        await shot(page, `briefing-${slug}-${tag}`);
+        await shot(page, `briefing-${slug}-${tag}-full`, true);
+        await page.close();
+      }
+
       const recruiter = await open(ctx, "/recruiter");
       await shot(recruiter, `recruiter-${tag}`);
       await shot(recruiter, `recruiter-${tag}-full`, true);
@@ -129,7 +160,18 @@ async function main() {
     const reduced = await newContext(browser, VIEWPORTS[0], { reduced: true });
     const rm = await open(reduced, "/menu");
     await shot(rm, "menu-reduced-motion-desktop-1440");
+    const rb = await open(reduced, `/campaign/${MISSION_SLUGS[0]}`);
+    await shot(rb, `briefing-${MISSION_SLUGS[0]}-reduced-motion-desktop-1440`);
     await reduced.close();
+
+    // Per-mission share cards
+    for (const slug of MISSION_SLUGS) {
+      const res = await fetch(`${QA_BASE_URL}/campaign/${slug}/opengraph-image`);
+      if (res.ok) {
+        await writeFile(join(outDir, `og-${slug}.png`), Buffer.from(await res.arrayBuffer()));
+        console.log(`✓ og-${slug}`);
+      }
+    }
 
     await browser.close();
     console.log(`Screenshots → ${outDir}`);
