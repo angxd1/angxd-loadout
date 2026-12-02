@@ -188,6 +188,50 @@ html {
   content: counter(pct) "%";
 }
 
+/* ScreenTransition: glitch → wipe in (origin left) → wipe out (origin right). */
+html[data-glitch="on"] main {
+  text-shadow: -2px 0 rgb(255 77 77 / 0.6), 2px 0 rgb(92 225 230 / 0.6);
+  animation: glitch-slice 60ms steps(2, end) both;
+}
+@keyframes glitch-slice {
+  0% { clip-path: inset(0); transform: translateX(0); }
+  50% { clip-path: polygon(0 0, 100% 0, 100% 38%, 0 38%, 0 44%, 100% 44%, 100% 100%, 0 100%); transform: translateX(4px); }
+  100% { clip-path: inset(0); transform: translateX(-4px); }
+}
+.screen-wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  background: var(--bg-0);
+}
+.screen-wipe-in {
+  transform-origin: left;
+  animation: wipe-in 120ms var(--ease-in) both;
+}
+.screen-wipe-out {
+  transform-origin: right;
+  animation: wipe-out 120ms var(--ease-out) both;
+}
+@keyframes wipe-in {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes wipe-out {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+.screen-wipe-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--data);
+  box-shadow: 0 0 12px rgb(92 225 230 / 0.2);
+}
+.screen-wipe-in .screen-wipe-edge { right: 0; }
+.screen-wipe-out .screen-wipe-edge { left: 0; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
