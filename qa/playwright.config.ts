@@ -11,6 +11,7 @@ export default defineConfig({
   use: { baseURL: QA_BASE_URL, ...devices["Desktop Chrome"] },
   webServer: {
     command: `npx next start -p ${QA_PORT} -H 127.0.0.1`,
+    cwd: "..",
     url: `${QA_BASE_URL}/recruiter`,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
