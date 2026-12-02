@@ -6,17 +6,6 @@ import { SectionHeading } from "@/components/hud/SectionHeading";
 import { filled, type Content } from "@/lib/content";
 import { availableMedia } from "@/lib/content/media";
 
-/** Gauge-style divider: a 1px rule with 4 small ticks. */
-function TickRule() {
-  return (
-    <span aria-hidden="true" className="relative hidden w-px self-stretch bg-line lg:block">
-      {[20, 40, 60, 80].map((top) => (
-        <span key={top} className="absolute -left-1 h-px w-1 bg-line-strong" style={{ top: `${top}%` }} />
-      ))}
-    </span>
-  );
-}
-
 export function AboutSection({ content, index }: { content: Content; index: number }) {
   const { operator } = content;
   const photo = availableMedia([operator.photo])[0];
@@ -70,14 +59,13 @@ export function AboutSection({ content, index }: { content: Content; index: numb
                 {stats.map((s, i) => (
                   <div
                     key={s.label}
-                    className={`flex gap-4 lg:flex-1 ${i === stats.length - 1 && stats.length % 2 === 1 ? "col-span-2" : ""}`}
+                    className={`flex flex-col lg:flex-1 lg:px-4 ${i > 0 ? "lg:tick-rule" : "lg:pl-0"} ${
+                      i === stats.length - 1 && stats.length % 2 === 1 ? "col-span-2" : ""
+                    }`}
                   >
-                    {i > 0 ? <TickRule /> : null}
-                    <div className="flex flex-col lg:px-3">
                       <dt className="order-2 mt-2 font-mono text-[11px] leading-snug tracking-[0.08em] text-text-2 uppercase">{s.label}</dt>
                       <dd className="order-1 font-mono text-[32px] leading-none font-medium text-data tabular-nums sm:text-[40px]">{s.value}</dd>
                       {filled(s.detail) ? <dd className="order-3 mt-1 text-[13px] leading-snug text-text-2">{s.detail}</dd> : null}
-                    </div>
                   </div>
                 ))}
               </dl>

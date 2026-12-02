@@ -92,3 +92,13 @@ html {
 }
 
 .capitalize-first::first-letter { text-transform: uppercase; }
+
+/* Gauge-style divider: 1px rule on the left with 4 ticks (service record). */
+@utility tick-rule {
+  background:
+    linear-gradient(var(--line), var(--line)) 0 0 / 1px 100% no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) 0 20% / 4px 1px no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) 0 40% / 4px 1px no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) 0 60% / 4px 1px no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) 0 80% / 4px 1px no-repeat;
+}
