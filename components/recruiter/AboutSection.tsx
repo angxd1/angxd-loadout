@@ -8,7 +8,8 @@ import { availableMedia } from "@/lib/content/media";
 
 export function AboutSection({ content, index }: { content: Content; index: number }) {
   const { operator } = content;
-  const photo = availableMedia([operator.photo])[0];
+  const photo = availableMedia([operator.photo], `Portrait of ${operator.name}`)[0];
+  const fieldPhoto = availableMedia([operator.fieldPhoto], `${operator.name}`)[0];
   const stats = content.serviceRecord.filter((s) => filled(s.value) && filled(s.label));
   const emblems = content.emblems.filter((e) => filled(e.title));
 
@@ -22,7 +23,7 @@ export function AboutSection({ content, index }: { content: Content; index: numb
           <div className="chamfer relative mb-5 flex aspect-[4/5] max-h-64 w-full items-center justify-center bg-bg-0">
             {photo ? (
               <>
-                <Image src={photo} alt={`Portrait of ${operator.name}`} fill sizes="(min-width: 1024px) 320px, 100vw" className="object-cover" />
+                <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 1024px) 320px, 100vw" className="object-cover" />
                 <Emblem variant="mark" size={32} className="absolute right-2 bottom-2" />
               </>
             ) : (
@@ -85,6 +86,25 @@ export function AboutSection({ content, index }: { content: Content; index: numb
                   </li>
                 ))}
               </ul>
+            </Frame>
+          ) : null}
+
+          {fieldPhoto ? (
+            <Frame label="Field photo">
+              <figure>
+                <div className="chamfer relative aspect-[16/9] w-full overflow-hidden bg-bg-0">
+                  <Image
+                    src={fieldPhoto.src}
+                    alt={fieldPhoto.alt}
+                    fill
+                    sizes="(min-width: 1024px) 760px, 100vw"
+                    className="object-cover object-[50%_30%]"
+                  />
+                </div>
+                {fieldPhoto.caption ? (
+                  <figcaption className="mt-3 font-mono text-[11px] tracking-[0.08em] text-text-2 uppercase">{fieldPhoto.caption}</figcaption>
+                ) : null}
+              </figure>
             </Frame>
           ) : null}
         </div>
