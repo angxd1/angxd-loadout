@@ -20,7 +20,7 @@ A portfolio you **boot into like a 2010s military shooter** — tactical HUD, me
 | Callsign | `ANGXD` |
 | Title-screen wordmark | `ANGXD // OPERATIONS` (set in our display font, our own treatment) |
 | Real name (always visible somewhere on every screen) | Angad Singh |
-| Role line | Backend & Cloud Developer · CS @ McMaster |
+| Role line | Full-Stack & Cloud Developer · CS @ McMaster |
 | Status chip | `OPEN TO SUMMER 2027 CO-OP` (blinking dot, amber) |
 
 Rule: **the callsign is flavour; the real name and role are information.** Never show the callsign without the real name nearby.
@@ -52,7 +52,7 @@ Rule: **the callsign is flavour; the real name and role are information.** Never
 - Every Loadout screen has a persistent small `RECRUITER MODE` link (top-right) and `ESC / BACK`.
 
 ### Persistent HUD (on every Loadout screen after title)
-- **Top-left:** `ANGXD` emblem + `ANGAD SINGH — BACKEND & CLOUD`
+- **Top-left:** `ANGXD` emblem + `ANGAD SINGH — FULL-STACK & CLOUD`
 - **Top-right:** `RECRUITER MODE` · sound toggle · `ESC BACK`
 - **Bottom-left:** connection status `● CONNECTED` + `PLAYERS ONLINE: n` (live from backend in M5; hide gracefully until then)
 - **Bottom-right:** local time `HAMILTON 03:12 EST` · build hash `v0.3.1 · a1b2c3d`
