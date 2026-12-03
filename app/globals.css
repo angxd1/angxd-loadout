@@ -375,3 +375,26 @@ html[data-boot="done"] .boot-overlay {
   transform-origin: left center;
   animation: lane-grow 400ms var(--ease-out) var(--d, 0ms) both;
 }
+
+/* LOADOUT inspect swap (160ms) + coverage cells lighting in sequence. */
+@keyframes inspect-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.inspect-in {
+  animation: inspect-in 160ms var(--ease-out) both;
+}
+@keyframes cov-on {
+  from { opacity: 0.25; }
+  to { opacity: 1; }
+}
+.cov-on {
+  animation: cov-on 120ms linear var(--d, 0ms) both;
+}
+@keyframes drawer-in {
+  from { opacity: 0; clip-path: inset(0 0 100% 0); }
+  to { opacity: 1; clip-path: inset(0); }
+}
+.drawer-in {
+  animation: drawer-in 200ms var(--ease-out) both;
+}
