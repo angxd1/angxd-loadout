@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { useSound } from "@/lib/audio/AudioProvider";
 import { rememberMission, type MissionRef } from "@/lib/campaign";
+import { menuIdFor, rememberMenu } from "@/lib/menu";
 import { Disclaimer } from "./Disclaimer";
 import { Emblem } from "./Emblem";
 import { HudClock } from "./HudClock";
@@ -103,6 +104,12 @@ export function HudChrome({ name, role, timezone, city, buildLabel, tickerLines,
   const { play } = useSound();
   const transition = useScreenTransition();
   const screen = resolveScreen(pathname, missions);
+
+  // Esc back to /menu should land on the item for the screen you were on.
+  useEffect(() => {
+    const id = menuIdFor(pathname);
+    if (id) rememberMenu(id);
+  }, [pathname]);
 
   const goBack = () => {
     if (screen.mission) rememberMission(screen.mission);

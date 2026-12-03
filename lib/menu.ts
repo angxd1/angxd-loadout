@@ -57,3 +57,24 @@ export type MenuEntry = {
 export function actionHref(action: MenuAction): string | undefined {
   return action.type === "options" ? undefined : action.href;
 }
+
+/* ── Return memory: Esc back to /menu lands on the screen you came from ── */
+let lastMenu: MenuId | null = null;
+
+/** Menu item that owns a route (`/campaign/dextera` → "campaign"), if any. */
+export function menuIdFor(pathname: string): MenuId | undefined {
+  const first = pathname.split("/")[1];
+  return MENU_ITEMS.find((item) => item.route === `/${first}`)?.id;
+}
+
+export function rememberMenu(id: MenuId): void {
+  lastMenu = id;
+}
+
+export function peekLastMenu(): MenuId | null {
+  return lastMenu;
+}
+
+export function clearLastMenu(): void {
+  lastMenu = null;
+}

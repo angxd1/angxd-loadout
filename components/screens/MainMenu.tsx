@@ -9,7 +9,7 @@ import { useScreenTransition } from "@/components/hud/ScreenTransition";
 import { useSound } from "@/lib/audio/AudioProvider";
 import { useMenuNav } from "@/lib/input/useMenuNav";
 import { usePhone } from "@/lib/input/usePhone";
-import { actionHref, type MenuEntry } from "@/lib/menu";
+import { actionHref, clearLastMenu, peekLastMenu, type MenuEntry } from "@/lib/menu";
 import { MenuPreview, PreviewBody } from "./MenuPreview";
 
 /**
@@ -23,6 +23,12 @@ export function MainMenu({ entries, name, status }: { entries: MenuEntry[]; name
   const { play } = useSound();
   const phone = usePhone();
   const [collapsed, setCollapsed] = useState(false);
+  // Backing out of a screen: start on its menu item.
+  const [returning] = useState(() => {
+    const id = peekLastMenu();
+    const index = id ? entries.findIndex((e) => e.id === id) : -1;
+    return index >= 0 ? index : null;
+  });
 
   const select = useCallback(
     (index: number) => {
@@ -49,6 +55,7 @@ export function MainMenu({ entries, name, status }: { entries: MenuEntry[]; name
 
   const nav = useMenuNav({
     count: entries.length,
+    initial: returning ?? 0,
     onMove: () => play("tick"),
     onSelect: select,
     onBack: back,
@@ -57,7 +64,10 @@ export function MainMenu({ entries, name, status }: { entries: MenuEntry[]; name
   // Arriving from the title by a press: focus the first item, then tidy the URL.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get("from") === "title") {
+    clearLastMenu();
+    if (returning !== null) {
+      nav.focusItem(returning);
+    } else if (params.get("from") === "title") {
       nav.focusItem(0);
       window.history.replaceState(null, "", "/menu");
     }
