@@ -645,3 +645,15 @@ test.describe("M4 screens", () => {
     expect(xml).not.toContain(`${PRODUCTION}/options`);
   });
 });
+
+test("no route scrolls sideways at 390px", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await context.addInitScript((key) => localStorage.setItem(key, "1"), BOOTED_KEY);
+  const page = await context.newPage();
+  for (const route of ROUTES) {
+    await page.goto(route, { waitUntil: "networkidle" });
+    const width = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(width, route).toBeLessThanOrEqual(390);
+  }
+  await context.close();
+});
