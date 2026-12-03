@@ -43,7 +43,8 @@ export function unlock(): void {
       master.connect(compressor).connect(ctx.destination);
       noise = makeNoise(ctx);
     }
-    if (ctx.state === "suspended") void ctx.resume();
+    if (ctx.state === "suspended") void ctx.resume().then(syncAmbient, () => undefined);
+    syncAmbient();
   } catch {
     ctx = null;
   }
@@ -55,7 +56,93 @@ export function isUnlocked(): boolean {
 
 export function setEnabled(value: boolean): void {
   enabled = value;
+  syncAmbient();
 }
+
+/* ── Ambient bed (OPTIONS › AMBIENT) ───────────────────────────────────
+ * Two detuned sines at 55 / 55.4 Hz plus low-passed brown noise, about
+ * −34 dBFS, 1.5s fades. Plays only while wanted, sound is on and audio is
+ * unlocked; the caller turns it off on hidden tabs and when leaving Loadout. */
+
+const AMBIENT_FADE = 1.5;
+const AMBIENT_LEVEL = 0.17; // × MASTER_GAIN ≈ −34 dBFS
+let ambientWanted = false;
+let ambient: { gain: GainNode; sources: AudioScheduledSourceNode[] } | null = null;
+
+function brownNoise(c: AudioContext): AudioBuffer {
+  const buffer = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
+  const data = buffer.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < data.length; i++) {
+    last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+    data[i] = last * 3.5;
+  }
+  return buffer;
+}
+
+function startAmbientNow(c: AudioContext): void {
+  const gain = c.createGain();
+  gain.gain.setValueAtTime(0.0001, c.currentTime);
+  gain.gain.linearRampToValueAtTime(AMBIENT_LEVEL, c.currentTime + AMBIENT_FADE);
+  gain.connect(master!);
+  const sources: AudioScheduledSourceNode[] = [55, 55.4].map((hz) => {
+    const osc = c.createOscillator();
+    osc.type = "sine";
+    osc.frequency.value = hz;
+    osc.connect(gain);
+    osc.start();
+    return osc;
+  });
+  const bed = c.createBufferSource();
+  bed.buffer = brownNoise(c);
+  bed.loop = true;
+  const lp = c.createBiquadFilter();
+  lp.type = "lowpass";
+  lp.frequency.value = 180;
+  const bedGain = c.createGain();
+  bedGain.gain.value = 0.6;
+  bed.connect(lp).connect(bedGain).connect(gain);
+  bed.start();
+  sources.push(bed);
+  ambient = { gain, sources };
+}
+
+function stopAmbientNow(c: AudioContext): void {
+  if (!ambient) return;
+  const { gain, sources } = ambient;
+  ambient = null;
+  const now = c.currentTime;
+  gain.gain.cancelScheduledValues(now);
+  gain.gain.setValueAtTime(Math.max(gain.gain.value, 0.0001), now);
+  gain.gain.linearRampToValueAtTime(0.0001, now + AMBIENT_FADE);
+  sources.forEach((s) => {
+    try {
+      s.stop(now + AMBIENT_FADE + 0.05);
+    } catch {
+      // already stopped
+    }
+  });
+}
+
+function syncAmbient(): void {
+  try {
+    if (!ctx || !master) return;
+    const should = ambientWanted && enabled && ctx.state === "running";
+    if (should && !ambient) startAmbientNow(ctx);
+    else if (!should && ambient) stopAmbientNow(ctx);
+  } catch {
+    // never let sound break the UI
+  }
+}
+
+/** Ask for the ambient bed on/off; it starts once sound is on and audio is unlocked. */
+export function setAmbientWanted(on: boolean): void {
+  ambientWanted = on;
+  syncAmbient();
+}
+
+/** Every cue, for OPTIONS › SOUND test chips. */
+export const CUES: readonly Cue[] = ["tick", "confirm", "back", "stamp", "boot"];
 
 function makeNoise(c: AudioContext): AudioBuffer {
   const buffer = c.createBuffer(1, Math.floor(c.sampleRate * 0.2), c.sampleRate);
