@@ -470,3 +470,174 @@ test.describe("campaign", () => {
     await context.close();
   });
 });
+
+/* ── M4: squads, loadout, barracks, comms, intel, options ─────────────── */
+
+const RESUME = content.operator.links.resume;
+
+async function screenReady(page: Page, path: string) {
+  await page.locator(`html[data-screen="${path}"]`).waitFor({ state: "attached" });
+}
+
+test.describe("M4 screens", () => {
+  test.beforeEach(async ({ page }) => {
+    await asReturningVisitor(page);
+  });
+
+  test("Esc on every M4 screen returns to the menu with that item focused", async ({ page }) => {
+    const labels: Record<string, RegExp> = {
+      "/squads": /squads/i,
+      "/loadout": /loadout/i,
+      "/barracks": /barracks/i,
+      "/comms": /comms/i,
+      "/intel": /intel/i,
+      "/options": /options/i,
+    };
+    await page.goto("/menu");
+    await screenReady(page, "/menu");
+    for (const [route, label] of Object.entries(labels)) {
+      await page.evaluate((r) => {
+        const a = Array.from(document.querySelectorAll<HTMLAnchorElement>('nav[aria-label="Main menu"] a')).find((x) => x.getAttribute("href") === r);
+        a?.click();
+      }, route);
+      await expect(page).toHaveURL(new RegExp(`${route}$`));
+      await screenReady(page, route);
+      await page.keyboard.press("Escape");
+      await expect(page).toHaveURL(/\/menu$/);
+      const focused = page.locator(":focus");
+      await expect(focused).toHaveText(label);
+    }
+  });
+
+  test("resume is reachable in ≤2 clicks from every screen", async ({ browser }) => {
+    const from = ["/menu", "/campaign", `/campaign/${MISSION_SLUGS[0]}`, "/squads", "/loadout", "/barracks", "/comms", "/intel", "/options"];
+    for (const vp of [
+      { width: 1440, height: 900 },
+      { width: 390, height: 844 },
+    ]) {
+      const context = await browser.newContext({ viewport: vp });
+      const page = await context.newPage();
+      for (const route of from) {
+        await page.goto(route);
+        const direct = page.locator(`a[href="${RESUME}"]:visible`);
+        if ((await direct.count()) > 0) continue; // 1 click
+        // 2 clicks: a visible link to a page that shows the resume link.
+        const hops = await page.locator('a[href="/recruiter"]:visible, a[href="/intel"]:visible, a[href="/comms"]:visible').count();
+        expect(hops, `${route} at ${vp.width}px`).toBeGreaterThan(0);
+      }
+      await page.goto("/recruiter");
+      await expect(page.locator(`a[href="${RESUME}"]:visible`).first()).toBeVisible();
+      await context.close();
+    }
+  });
+
+  test("squads: every role renders; arrows select rows; #hash selects on load", async ({ page }) => {
+    await page.goto("/squads#barbering-business");
+    await screenReady(page, "/squads");
+    for (const s of content.squads) await expect(page.getByRole("heading", { level: 2, name: new RegExp(s.org.split(" (")[0]!, "i") })).toBeVisible();
+    await expect(page.locator("article#barbering-business")).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(page.locator("article").first()).toBeFocused(); // wrapped
+    const aws = page.locator("article#aws-student-builder-group-mcmaster");
+    await expect(aws.getByRole("link", { name: /linked mission/i })).toHaveAttribute("href", "/campaign/openclaw");
+    await expect(aws.getByRole("link", { name: /commendation/i })).toBeVisible();
+    await expect(page.locator("article#blueprint-mcmaster").getByRole("link")).toHaveCount(0);
+  });
+
+  test("loadout: use counts come from real links, zero-evidence skills say so", async ({ page }) => {
+    await page.goto("/loadout");
+    await screenReady(page, "/loadout");
+    const used: Record<string, number> = { Python: 4, TypeScript: 3, SQL: 4, React: 2, "Next.js": 2, FastAPI: 3, "AWS (EC2, S3)": 2, "Microsoft Azure": 1 };
+    for (const [name, n] of Object.entries(used)) {
+      await expect(page.getByRole("button", { name: `${name}, used in ${n}`, exact: true })).toHaveCount(1);
+    }
+    for (const name of ["JavaScript", "Java", "C", "REST APIs", "Git"]) {
+      await page.getByRole("button", { name: `${name}, no linked mission`, exact: true }).click();
+      await expect(page.getByText("No linked mission on file")).toBeVisible();
+    }
+    const body = await page.locator("main").innerText();
+    expect(body).not.toMatch(/\d+\s*%/);
+  });
+
+  test("loadout: the podium perk links Dextera, never Doceo; SQL shows its inference", async ({ page }) => {
+    await page.goto("/loadout?skill=hackathon-podium-finisher");
+    await screenReady(page, "/loadout");
+    const panel = page.locator("main .md\\:col-span-5");
+    await expect(panel.getByRole("link", { name: /dextera/i })).toBeVisible();
+    await expect(panel.getByRole("link", { name: /doceo/i })).toHaveCount(0);
+    await page.goto("/loadout?skill=sql");
+    await expect(panel.getByText(/via postgresql/i).first()).toBeVisible();
+  });
+
+  test("barracks: every number on screen exists in content.json", async ({ page }) => {
+    await page.goto("/barracks");
+    const norm = (t: string) => (/^\d+$/.test(t) ? String(Number(t)) : t);
+    const allowed = new Set((JSON.stringify(content).match(/\d+\+?/g) ?? []).map(norm));
+    const text = await page.locator("main").evaluate((main) => {
+      const clone = main.cloneNode(true) as HTMLElement;
+      clone.querySelectorAll('[aria-hidden="true"]').forEach((el) => el.remove());
+      return clone.innerText;
+    });
+    for (const token of text.match(/\d+\+?/g) ?? []) expect(allowed.has(norm(token)), token).toBe(true);
+    for (const r of content.serviceRecord) await expect(page.getByText(r.value, { exact: true }).first()).toBeVisible();
+  });
+
+  test("comms: C copies the email and says so", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/comms");
+    await screenReady(page, "/comms");
+    await page.keyboard.press("c");
+    await expect(page.getByRole("status")).toContainText(content.operator.links.email);
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(content.operator.links.email);
+  });
+
+  test("intel: download link and embedded PDF point at the real file", async ({ page, request }) => {
+    await page.goto("/intel");
+    await expect(page.locator(`a[download][href="${RESUME}"]`).first()).toBeAttached();
+    await expect(page.locator("object")).toHaveAttribute("data", new RegExp(`^${RESUME}`));
+    expect((await request.get(RESUME)).headers()["content-type"]).toContain("application/pdf");
+    await expect(page.getByText(/updated/i)).toHaveCount(0); // not in content yet
+  });
+
+  test("options: REDUCED motion applies, persists across reload, and can be undone", async ({ page }) => {
+    await page.goto("/options");
+    await screenReady(page, "/options");
+    const row = page.locator('[role="group"][aria-label^="Motion"]');
+    await row.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator('html[data-motion="reduce"]')).toBeAttached();
+    await page.reload();
+    await expect(page.locator('html[data-motion="reduce"]')).toBeAttached();
+    await screenReady(page, "/options");
+    await row.focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(page.locator("html[data-motion]")).toHaveCount(0);
+  });
+
+  test("ambient never starts an AudioContext on /recruiter", async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem("loadout:ambient", "on");
+      localStorage.setItem("loadout:sound", "on");
+      const w = window as Window & { __audioCtx?: number };
+      w.__audioCtx = 0;
+      const Orig = window.AudioContext;
+      window.AudioContext = class extends Orig {
+        constructor(...args: ConstructorParameters<typeof AudioContext>) {
+          super(...args);
+          w.__audioCtx = (w.__audioCtx ?? 0) + 1;
+        }
+      };
+    });
+    await page.goto("/recruiter");
+    await page.mouse.click(10, 10);
+    await page.keyboard.press("Tab");
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => (window as Window & { __audioCtx?: number }).__audioCtx)).toBe(0);
+  });
+
+  test("sitemap lists the M4 screens except options", async ({ request }) => {
+    const xml = await (await request.get("/sitemap.xml")).text();
+    for (const r of ["/squads", "/loadout", "/barracks", "/comms", "/intel"]) expect(xml).toContain(`${PRODUCTION}${r}<`);
+    expect(xml).not.toContain(`${PRODUCTION}/options`);
+  });
+});
