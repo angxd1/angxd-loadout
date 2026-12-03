@@ -57,6 +57,11 @@ const SCREENS: Record<string, Omit<Screen, "back">> = {
     ],
     phone: "Tap to open",
   },
+  "/intel": {
+    code: "SCR-07 // Intel",
+    hints: [{ keys: ["Enter"], label: "Open PDF" }, { keys: ["D"], label: "Download" }, menuHint()],
+    phone: "Resume · PDF",
+  },
 };
 
 /** Screen code, Back target and control hints for the current route. */

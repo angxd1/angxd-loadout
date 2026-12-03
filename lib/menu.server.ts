@@ -169,14 +169,14 @@ export function buildMenuPreviews(content: Content): MenuEntry[] {
         return {
           ...base,
           action: SCREEN_LIVE.intel ? action : { type: "open", href: links.resume },
-          description: `${firstName}'s resume as a PDF. Opens in a new tab.`,
+          description: SCREEN_LIVE.intel ? `${firstName}'s resume as a PDF. Read it here or download it.` : `${firstName}'s resume as a PDF. Opens in a new tab.`,
           visual: { kind: "document", file, size },
           readout: rows(
             { key: "File", value: file },
             size ? { key: "Size", value: size, tone: "data" } : undefined,
             status ? { key: "Status", value: status } : undefined,
           ),
-          cta: "Open resume ↗",
+          cta: SCREEN_LIVE.intel ? "Open resume" : "Open resume ↗",
           routeLine: SCREEN_LIVE.intel ? line : "Route // PDF · new tab",
         };
       }
