@@ -1,9 +1,8 @@
 import "server-only";
-import { statSync } from "node:fs";
-import { join } from "node:path";
 import type { ReadoutRow } from "@/components/hud/Readout";
 import { filled, filledList, getMissions, placementStamp, shortName, shortSchool, splitStatus, displayUrl, type Content } from "@/lib/content";
 import { availableMedia } from "@/lib/content/media";
+import { fileSize } from "@/lib/files.server";
 import { SCREEN_LIVE } from "@/lib/flags";
 import { MENU_ITEMS, type MenuAction, type MenuEntry, type MenuId, type PreviewVisual } from "@/lib/menu";
 
@@ -22,16 +21,6 @@ const SLOT_NAMES = [
   ["tactical", "Tactical"],
   ["perks", "Perks"],
 ] as const;
-
-function fileSize(publicPath: string): string | undefined {
-  if (!publicPath.startsWith("/") || publicPath.includes("..")) return undefined;
-  try {
-    const bytes = statSync(join(process.cwd(), "public", publicPath)).size;
-    return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  } catch {
-    return undefined;
-  }
-}
 
 function sectionAction(id: MenuId, route: string, section?: string): MenuAction {
   const live = id in SCREEN_LIVE && SCREEN_LIVE[id as keyof typeof SCREEN_LIVE];
