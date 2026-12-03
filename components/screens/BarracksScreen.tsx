@@ -48,7 +48,7 @@ export function BarracksScreen({ data }: { data: BarracksData }) {
 
       <div className="mt-8 grid gap-6 lg:grid-cols-12">
         {/* Operator file */}
-        <Frame as="section" label={`Operator file // ${data.callsign}`} chamfer={14} className="brief-in lg:col-span-4" innerClassName="sm:!p-8">
+        <Frame as="section" label={`Operator file // ${data.callsign}`} chamfer={14} className="brief-in lg:sticky lg:top-[88px] lg:col-span-4 lg:self-start" innerClassName="sm:!p-8">
           <div className="flex gap-4 lg:block">
             {photo ? (
               <Photo src={photo.src} alt={photo.alt} sizes="(min-width: 1024px) 380px, 128px" priority className="aspect-square w-32 shrink-0 lg:w-full" />
