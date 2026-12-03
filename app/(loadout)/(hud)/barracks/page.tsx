@@ -8,7 +8,7 @@ const data = buildBarracks(content);
 export const metadata = screenMetadata(
   "/barracks",
   "Barracks — about",
-  `${data.intro} ${data.record.map((r) => `${r.value} ${r.label.toLowerCase()}`).join(" · ")}.`,
+  `${data.intro} ${data.record.map((r) => `${r.value} ${r.label}`).join(" · ")}.`,
 );
 
 /** `/barracks` — operator file, service record, commendations and bio. */
