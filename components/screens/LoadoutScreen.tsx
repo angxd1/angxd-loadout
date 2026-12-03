@@ -42,6 +42,7 @@ function SkillChip({
       aria-expanded={expanded}
       aria-controls={expanded !== undefined ? `drawer-${skill.id}` : undefined}
       aria-label={uses > 0 ? `${skill.name}, used in ${uses}` : `${skill.name}, no linked mission`}
+      title={uses > 0 ? `${skill.missions.length} projects + ${skill.squads.length} roles` : undefined}
       onFocus={onFocus}
       onClick={onClick}
       className={`chamfer-sm relative inline-flex h-9 items-center gap-2 border px-3 font-mono text-xs font-medium normal-case transition-colors duration-[120ms] focus-visible:outline-none ${

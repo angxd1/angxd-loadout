@@ -55,9 +55,9 @@ function TestCues({ enabled, play }: { enabled: boolean; play: (cue: (typeof CUE
             type="button"
             disabled={!enabled}
             onClick={() => play(cue)}
-            className="h-10 border border-line-strong px-3 font-mono text-xs tracking-[0.08em] text-text-1 uppercase transition-colors duration-[120ms] hover:bg-bg-2 hover:text-text-0 focus-visible:border-accent disabled:cursor-not-allowed disabled:opacity-40"
+            className="group/cue h-10 border border-line-strong px-3 font-mono text-xs tracking-[0.08em] text-text-1 uppercase transition-colors duration-[120ms] hover:bg-bg-2 hover:text-text-0 focus-visible:border-accent disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <span aria-hidden="true" className="text-accent">
+            <span aria-hidden="true" className="text-text-2 group-hover/cue:text-accent group-focus-visible/cue:text-accent">
               ▸{" "}
             </span>
             {cue}
