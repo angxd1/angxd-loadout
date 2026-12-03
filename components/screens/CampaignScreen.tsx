@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
-import { Label } from "@/components/hud/Label";
+import { ScreenHeader } from "@/components/hud/ScreenHeader";
 import { MenuItem } from "@/components/hud/MenuItem";
 import { hasNavigatedInApp, useScreenTransition } from "@/components/hud/ScreenTransition";
 import { StatBar } from "@/components/hud/StatBar";
@@ -74,16 +74,16 @@ export function CampaignScreen({ entries, name, complete }: CampaignScreenProps)
     <main id="main" className="mx-auto w-full max-w-[1440px] px-4 pt-6 md:px-6 md:pt-12 lg:px-8">
       <div className="grid gap-6 md:grid-cols-12">
         <div className="md:col-span-5">
-          <Label>{"// "}Campaign</Label>
-          <h1 className="mt-2 flex items-baseline gap-3">
-            <span className="font-display text-4xl leading-none font-bold tracking-[0.06em] text-text-0 uppercase md:text-5xl">Campaign</span>
-            <span className="font-mono text-xs tracking-[0.08em] text-text-2 uppercase">
-              {"// "}Projects<span className="sr-only"> by {name}</span>
-            </span>
-          </h1>
-          <p className="mt-2 max-w-[440px] text-[15px] leading-relaxed text-text-1 lg:text-[17px]">
-            {entries.length} projects by {name}, flagship first.<span className="hidden md:inline"> Open one for the full briefing.</span>
-          </p>
+          <ScreenHeader
+            title="Campaign"
+            plain="Projects"
+            owner={name}
+            intro={
+              <>
+                {entries.length} projects by {name}, flagship first.<span className="hidden md:inline"> Open one for the full briefing.</span>
+              </>
+            }
+          />
           {entries.length > 0 ? (
             <div className="mt-4 hidden md:block">
               <StatBar label="Complete" value={complete} max={entries.length} display={`${complete} / ${entries.length}`} delayMs={200} />
