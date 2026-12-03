@@ -1,15 +1,15 @@
 /**
  * qa:shots — screenshots against a local production build, at 1440×900 and
  * 390×844. Output: qa/screenshots/<milestone>/.
- * Usage: npm run qa:shots [-- m3]   (defaults to $QA_MILESTONE or "m3")
+ * Usage: npm run qa:shots [-- m4]   (defaults to $QA_MILESTONE or "m4")
  */
 import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { chromium, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
-import { BOOTED_KEY, MISSION_SLUGS, QA_BASE_URL, QA_PORT, VIEWPORTS } from "./routes";
+import { BOOTED_KEY, M4_ROUTES, MISSION_SLUGS, QA_BASE_URL, QA_PORT, VIEWPORTS } from "./routes";
 
-const milestone = process.argv[2] ?? process.env.QA_MILESTONE ?? "m3";
+const milestone = process.argv[2] ?? process.env.QA_MILESTONE ?? "m4";
 const outDir = join(process.cwd(), "qa", "screenshots", milestone);
 
 type Viewport = (typeof VIEWPORTS)[number];
@@ -169,6 +169,76 @@ async function main() {
         await shot(page, `briefing-${slug}-${tag}`);
         await shot(page, `briefing-${slug}-${tag}-full`, true);
         await page.close();
+      }
+
+      // M4 screens: viewport + full page each.
+      for (const route of M4_ROUTES) {
+        const name = route.slice(1);
+        const page = await open(ctx, route);
+        if (route === "/intel" && vp.name === "desktop") {
+          await page.waitForSelector("object", { state: "attached" });
+          await settle(page, 1500);
+        } else {
+          await settle(page, 1000);
+        }
+        await shot(page, `${name}-${tag}`);
+        await shot(page, `${name}-${tag}-full`, true);
+        await page.close();
+      }
+
+      if (vp.name === "desktop") {
+        const sql = await open(ctx, "/loadout?skill=sql");
+        await settle(sql, 900);
+        await shot(sql, `loadout-sql-${tag}`);
+        const java = await open(ctx, "/loadout?skill=java");
+        await settle(java, 900);
+        await shot(java, `loadout-java-${tag}`);
+        await java.close();
+        await sql.close();
+
+        const squads = await open(ctx, "/squads");
+        await settle(squads, 900);
+        await squads.keyboard.press("ArrowDown");
+        await squads.keyboard.press("ArrowDown");
+        await settle(squads, 400);
+        await shot(squads, `squads-row2-selected-${tag}`);
+        await squads.close();
+
+        const barracks = await open(ctx, "/barracks");
+        await settle(barracks, 1400);
+        await barracks.locator("#commendations a").first().focus();
+        await settle(barracks, 400);
+        await shot(barracks, `barracks-commendation-focus-${tag}`);
+        await barracks.close();
+
+        const comms = await open(ctx, "/comms");
+        await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin: QA_BASE_URL });
+        await settle(comms, 900);
+        await comms.keyboard.press("c");
+        await settle(comms, 300);
+        await shot(comms, `comms-copied-${tag}`);
+        await comms.close();
+
+        const options = await open(ctx, "/options");
+        await settle(options, 900);
+        await options.locator('[role="group"][aria-label^="Motion"]').focus();
+        await options.keyboard.press("ArrowRight");
+        await settle(options, 400);
+        await shot(options, `options-motion-reduced-${tag}`);
+        await options.keyboard.press("ArrowLeft");
+        await options.close();
+      } else {
+        const loadout = await open(ctx, "/loadout");
+        await settle(loadout, 900);
+        await loadout.getByRole("button", { name: /^Python,/ }).tap();
+        await settle(loadout, 500);
+        await shot(loadout, `loadout-phone-drawer-python`, true);
+        await loadout.close();
+
+        const squads = await open(ctx, "/squads#barbering-business");
+        await settle(squads, 900);
+        await shot(squads, `squads-hash-barbering-phone`);
+        await squads.close();
       }
 
       const recruiter = await open(ctx, "/recruiter");
