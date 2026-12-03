@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import type { ReactNode } from "react";
+import { DocGlyph } from "@/components/hud/DocGlyph";
 import { Emblem } from "@/components/hud/Emblem";
 import { Medal } from "@/components/hud/Medal";
 import { Schematic } from "@/components/hud/Schematic";
@@ -136,19 +137,9 @@ function Contact({ v }: { v: Extract<Visual, { kind: "contact" }> }) {
 
 /** Original document glyph: chamfered page, header block, text rows, PDF tag. */
 function Document({ v }: { v: Extract<Visual, { kind: "document" }> }) {
-  const widths = [100, 86, 92, 60, 100, 74, 40];
   return (
     <Grid className="flex items-center gap-6 px-6">
-      <svg viewBox="0 0 120 156" width="120" height="156" aria-hidden="true" className="h-[120px] w-auto shrink-0 sm:h-[156px]">
-        <path d="M12 2 H118 V144 L106 154 H2 V12 Z" fill="var(--bg-1)" stroke="var(--line-strong)" strokeWidth="2" />
-        <rect x="14" y="16" width="92" height="20" fill="var(--line)" />
-        {widths.map((w, i) => (
-          <rect key={i} x="14" y={48 + i * 12} width={(92 * w) / 100} height="1.5" fill="var(--line)" />
-        ))}
-        <text x="104" y="144" textAnchor="end" fontFamily="var(--font-jetbrains), monospace" fontSize="11" fill="var(--text-2)">
-          PDF
-        </text>
-      </svg>
+      <DocGlyph className="h-[120px] w-auto sm:h-[156px]" />
       <div className="min-w-0">
         <p className="truncate font-mono text-sm text-text-0">{v.file}</p>
         {v.size ? <p className="mt-1 font-mono text-xs text-data tabular-nums">{v.size}</p> : null}
