@@ -32,6 +32,16 @@ const SCREENS: Record<string, Omit<Screen, "back">> = {
     hints: [{ keys: ["↑", "↓"], label: "Squad" }, { keys: ["Enter"], label: "Linked mission" }, menuHint()],
     phone: "Squads",
   },
+  "/loadout": {
+    code: "SCR-04 // Loadout",
+    hints: [
+      { keys: ["↑", "↓"], label: "Slot" },
+      { keys: ["←", "→"], label: "Skill" },
+      { keys: ["Enter"], label: "Used in" },
+      menuHint(),
+    ],
+    phone: "Tap a skill",
+  },
 };
 
 /** Screen code, Back target and control hints for the current route. */

@@ -9,7 +9,7 @@ export const FULL_EXPERIENCE_LIVE = true;
 export const SCREEN_LIVE = {
   campaign: true,
   squads: true,
-  loadout: false,
+  loadout: true,
   barracks: false,
   comms: false,
   intel: false,
