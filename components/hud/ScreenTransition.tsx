@@ -1,5 +1,6 @@
 "use client";
 
+import { prefersReducedMotion } from "@/lib/settings";
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
 
 type Run = (go: () => void) => void;
@@ -17,14 +18,6 @@ const GLITCH_MS = 60;
 const WIPE_IN_MS = 120;
 const WIPE_OUT_MS = 120;
 
-function reducedMotion(): boolean {
-  try {
-    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  } catch {
-    return false;
-  }
-}
-
 /**
  * Screen change (DESIGN.md §5/§7), 300ms total: ≤60ms RGB-split glitch on the
  * page, a bg panel wipes in from the left behind a cyan scan line, navigation
@@ -38,7 +31,7 @@ export function ScreenTransitionProvider({ children }: { children: ReactNode }) 
   const run = useCallback<Run>((go) => {
     if (busy.current) return;
     navigatedInApp = true;
-    if (reducedMotion()) {
+    if (prefersReducedMotion()) {
       go();
       return;
     }

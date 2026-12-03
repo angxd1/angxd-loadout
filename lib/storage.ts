@@ -6,6 +6,8 @@
 export const STORAGE_KEYS = {
   booted: "loadout:booted",
   sound: "loadout:sound",
+  motion: "loadout:motion",
+  ambient: "loadout:ambient",
 } as const;
 
 export function safeGet(key: string): string | null {

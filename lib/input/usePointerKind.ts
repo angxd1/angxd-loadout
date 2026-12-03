@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { prefersReducedMotion, subscribeSettings } from "@/lib/settings";
 
 const QUERY = "(pointer: coarse)";
 
@@ -19,15 +20,7 @@ export function usePointerKind(): "fine" | "coarse" {
   );
 }
 
-/** True when the user asks for reduced motion. */
+/** True when the OS asks for reduced motion or the visitor chose REDUCED in OPTIONS. */
 export function useReducedMotion(): boolean {
-  return useSyncExternalStore(
-    (cb) => {
-      const mql = window.matchMedia("(prefers-reduced-motion: reduce)");
-      mql.addEventListener("change", cb);
-      return () => mql.removeEventListener("change", cb);
-    },
-    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-    () => false,
-  );
+  return useSyncExternalStore(subscribeSettings, prefersReducedMotion, () => false);
 }

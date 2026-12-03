@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Emblem } from "@/components/hud/Emblem";
 import { Loader } from "@/components/hud/Loader";
 import { isUnlocked, play } from "@/lib/audio/engine";
+import { prefersReducedMotion } from "@/lib/settings";
 import { STORAGE_KEYS, safeGet, safeSet } from "@/lib/storage";
 
 const BOOT_MS = 1800;
@@ -25,7 +26,7 @@ function finish(): void {
  * Inline script that runs before first paint: returning visitors and
  * reduced-motion users never see a boot frame. Rendered just before the overlay.
  */
-export const BOOT_GATE_SCRIPT = `(function(){var d=document.documentElement;try{if(!d.dataset.boot&&(localStorage.getItem("${STORAGE_KEYS.booted}")==="1"||matchMedia("(prefers-reduced-motion: reduce)").matches))d.dataset.boot="skip"}catch(e){}
+export const BOOT_GATE_SCRIPT = `(function(){var d=document.documentElement;try{if(!d.dataset.boot&&(localStorage.getItem("${STORAGE_KEYS.booted}")==="1"||localStorage.getItem("${STORAGE_KEYS.motion}")==="reduce"||matchMedia("(prefers-reduced-motion: reduce)").matches))d.dataset.boot="skip"}catch(e){}
 addEventListener("keydown",function h(e){if(d.dataset.ready){removeEventListener("keydown",h);return}if(d.dataset.boot==="skip"&&(e.key==="Enter"||e.key===" ")&&!(e.target&&e.target.closest&&e.target.closest("a,button"))){d.dataset.earlyDeploy="1";removeEventListener("keydown",h)}})})();`;
 
 /**
@@ -39,7 +40,7 @@ export function BootOverlay({ lines, subject }: { lines: string[]; subject: stri
 
   useEffect(() => {
     const root = document.documentElement;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = prefersReducedMotion();
     if (replayRequested && !reduced) {
       replayRequested = false;
     } else if (root.dataset.boot === "done" || root.dataset.boot === "skip" || safeGet(STORAGE_KEYS.booted) === "1" || reduced) {
