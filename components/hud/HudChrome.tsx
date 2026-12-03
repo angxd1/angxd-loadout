@@ -23,6 +23,17 @@ const NAV_HINTS: Hint[] = [
   { keys: ["Esc"], label: "Back" },
 ];
 
+const menuHint = (label = "Main menu"): Hint => ({ keys: ["Esc"], label });
+
+/** M4 screens (brief §2.1): code, hints and phone-bar text. All go back to /menu. */
+const SCREENS: Record<string, Omit<Screen, "back">> = {
+  "/squads": {
+    code: "SCR-03 // Squads",
+    hints: [{ keys: ["↑", "↓"], label: "Squad" }, { keys: ["Enter"], label: "Linked mission" }, menuHint()],
+    phone: "Squads",
+  },
+};
+
 /** Screen code, Back target and control hints for the current route. */
 function resolveScreen(pathname: string, missions: MissionRef[]): Screen {
   if (pathname === "/campaign") {
@@ -57,6 +68,8 @@ function resolveScreen(pathname: string, missions: MissionRef[]): Screen {
       mission: mission.slug,
     };
   }
+  const screen = SCREENS[pathname];
+  if (screen) return { back: "/menu", ...screen };
   if (pathname === "/menu") return { code: "SCR-01 // Main menu", back: "/", hints: NAV_HINTS, phone: "Tap to select" };
   return { code: "SCR // Loadout", back: "/menu", hints: NAV_HINTS, phone: "Tap to select" };
 }
