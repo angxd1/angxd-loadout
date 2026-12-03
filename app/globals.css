@@ -365,3 +365,13 @@ html[data-boot="done"] .boot-overlay {
     linear-gradient(var(--line-strong), var(--line-strong)) 0 60% / 4px 1px no-repeat,
     linear-gradient(var(--line-strong), var(--line-strong)) 0 80% / 4px 1px no-repeat;
 }
+
+/* Timeline lanes grow from their start (M4 SQUADS). */
+@keyframes lane-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.lane-grow {
+  transform-origin: left center;
+  animation: lane-grow 400ms var(--ease-out) var(--d, 0ms) both;
+}
