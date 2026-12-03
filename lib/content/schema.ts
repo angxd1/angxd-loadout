@@ -36,6 +36,8 @@ export const operatorSchema = z.object({
   availability: text.optional(),
   proofBar: z.array(text),
   bio: text,
+  /** Month and year the resume PDF was last updated, shown on INTEL when filled. */
+  resumeUpdated: text.optional(),
   photo: text,
   /** A second, candid photo (e.g. speaking) shown in About. */
   fieldPhoto: mediaItemSchema.optional(),
