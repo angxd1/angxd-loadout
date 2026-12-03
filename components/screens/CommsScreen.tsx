@@ -19,7 +19,7 @@ type Toast = { kind: "copied" | "blocked"; email: string } | null;
 
 /** Selects the printed address so it can be copied by hand when the clipboard is blocked. */
 function selectAddress() {
-  const el = document.getElementById("comms-email-value");
+  const el = [document.getElementById("comms-email-value-m"), document.getElementById("comms-email-value")].find((e) => e && e.offsetParent !== null);
   const sel = window.getSelection();
   if (!el || !sel) return;
   const range = document.createRange();
@@ -107,18 +107,19 @@ export function CommsScreen({ data }: { data: CommsData }) {
               <ul onKeyDown={nav.onKeyDown} className="relative border-l-2 border-line">
                 {channels.map((c, i) => {
                   const value = (
-                    <span className="inline-flex min-w-0 items-baseline gap-2 normal-case">
+                    <span className="hidden min-w-0 items-baseline gap-2 normal-case sm:inline-flex">
                       <span
                         id={c.id === "email" ? "comms-email-value" : undefined}
-                        className="inline-block max-w-[44vw] truncate align-bottom font-mono text-xs tracking-normal sm:max-w-[300px] md:text-[13px] lg:max-w-[340px]"
+                        className="inline-block max-w-[300px] truncate align-bottom font-mono text-xs tracking-normal md:text-[13px] lg:max-w-[340px]"
                       >
                         {c.value}
                       </span>
-                      {c.size ? <span className="hidden text-data tabular-nums sm:inline">· {c.size}</span> : null}
+                      {c.size ? <span className="text-data tabular-nums">· {c.size}</span> : null}
                     </span>
                   );
                   return (
-                    <li key={c.id} className="brief-in flex items-center gap-2" style={{ ["--d" as string]: `${80 + i * 40}ms` }}>
+                    <li key={c.id} className="brief-in" style={{ ["--d" as string]: `${80 + i * 40}ms` }}>
+                      <div className="flex items-center gap-2">
                       <span id={`comms-desc-${c.id}`} className="sr-only">
                         {c.label}: {c.value}
                         {c.external ? " (opens in a new tab)" : ""}
@@ -155,6 +156,12 @@ export function CommsScreen({ data }: { data: CommsData }) {
                           <span className="hidden sm:inline">Copy</span>
                         </button>
                       ) : null}
+                      </div>
+                      {/* Phone: the full value on its own line, wrapping, never truncated. */}
+                      <p aria-hidden="true" className="pr-2 pb-2 pl-[calc(24px+2ch+12px)] font-mono text-xs break-all text-text-1 sm:hidden">
+                        <span id={c.id === "email" ? "comms-email-value-m" : undefined}>{c.value}</span>
+                        {c.size ? <span className="text-data tabular-nums"> · {c.size}</span> : null}
+                      </p>
                     </li>
                   );
                 })}
