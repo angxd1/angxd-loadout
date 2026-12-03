@@ -68,10 +68,8 @@ export function IntelScreen({ data }: { data: IntelData }) {
 
           {/* Phone: document card, no embed */}
           <div className="brief-in hud-grid mt-6 border border-line bg-bg-0 p-4 md:hidden" style={{ ["--d" as string]: "60ms" }}>
-            <div className="flex items-center gap-4">
-              <DocGlyph className="h-[120px] w-auto" />
-              <Readout rows={rows} className="min-w-0 flex-1" />
-            </div>
+            <DocGlyph className="h-[88px] w-auto" />
+            <Readout rows={rows} className="mt-4 min-w-0" />
             <div className="mt-4">
               <Buttons href={href} file={file} primary="open" />
             </div>
