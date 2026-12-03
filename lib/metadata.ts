@@ -38,3 +38,23 @@ export const baseMetadata: Metadata = {
   },
   robots: { index: true, follow: true },
 };
+
+/** Per-screen metadata: canonical, OG/Twitter title + description, the site OG image. */
+export function screenMetadata(path: string, title: string, description: string, opts: { index?: boolean } = {}): Metadata {
+  const full = `${title} · ${operator.name}`;
+  const desc = description.length > 200 ? `${description.slice(0, 197).trimEnd()}…` : description;
+  return {
+    title,
+    description: desc,
+    alternates: { canonical: path },
+    openGraph: {
+      ...baseMetadata.openGraph,
+      url: path,
+      title: full,
+      description: desc,
+      images: [{ url: "/opengraph-image", type: "image/png", width: 1200, height: 630, alt: siteTitle }],
+    },
+    twitter: { ...baseMetadata.twitter, title: full, description: desc },
+    ...(opts.index === false ? { robots: { index: false, follow: true } } : {}),
+  };
+}
