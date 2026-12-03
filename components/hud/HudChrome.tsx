@@ -159,6 +159,11 @@ export function HudChrome({ name, role, timezone, city, buildLabel, tickerLines,
   useEffect(() => {
     const id = menuIdFor(pathname);
     if (id) rememberMenu(id);
+    // Screen keys are live once this runs (children's effects run first); tests wait on it.
+    document.documentElement.dataset.screen = pathname;
+    return () => {
+      delete document.documentElement.dataset.screen;
+    };
   }, [pathname]);
 
   const goBack = () => {
