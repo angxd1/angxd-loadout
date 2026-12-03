@@ -17,6 +17,7 @@ export default function HudLayout({ children }: { children: ReactNode }) {
       buildLabel={buildLabel}
       tickerLines={buildTickerLines(content)}
       missions={missionRefs()}
+      resume={filled(operator.links.resume) ? operator.links.resume : undefined}
     >
       {children}
     </HudChrome>

@@ -69,6 +69,8 @@ type HudChromeProps = {
   buildLabel: string;
   tickerLines: string[];
   missions: MissionRef[];
+  /** Resume PDF path, linked in the top bar at ≥1024px (resume ≤2 clicks from anywhere). */
+  resume?: string;
   children: ReactNode;
 };
 
@@ -98,7 +100,7 @@ export function RecruiterLink({ compactOnPhone = false }: { compactOnPhone?: boo
  * name + role top-left; recruiter mode, sound and ESC BACK top-right; ticker,
  * screen code, control hints, clock and build bottom. Phone: a fixed bottom bar.
  */
-export function HudChrome({ name, role, timezone, city, buildLabel, tickerLines, missions, children }: HudChromeProps) {
+export function HudChrome({ name, role, timezone, city, buildLabel, tickerLines, missions, resume, children }: HudChromeProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { play } = useSound();
@@ -135,6 +137,17 @@ export function HudChrome({ name, role, timezone, city, buildLabel, tickerLines,
             </span>
           </Link>
           <div className="flex shrink-0 items-center gap-2">
+            {resume ? (
+              <a
+                href={resume}
+                target="_blank"
+                rel="noopener"
+                className="hidden h-10 items-center border border-line-strong px-4 font-mono text-xs font-medium tracking-[0.08em] whitespace-nowrap text-text-0 uppercase transition-colors duration-[120ms] hover:bg-bg-2 focus-visible:border-accent lg:inline-flex"
+              >
+                Resume<span aria-hidden="true">&nbsp;↗</span>
+                <span className="sr-only"> (PDF, opens in a new tab)</span>
+              </a>
+            ) : null}
             <RecruiterLink compactOnPhone />
             <SoundToggle />
             <button
