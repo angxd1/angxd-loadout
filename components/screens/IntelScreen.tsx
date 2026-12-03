@@ -98,7 +98,6 @@ export function IntelScreen({ data }: { data: IntelData }) {
               data={`${href}#view=FitH`}
               type="application/pdf"
               aria-label={`Resume of ${name}, PDF`}
-              tabIndex={0}
               className="block h-full w-full bg-bg-0 focus-visible:outline-1 focus-visible:outline-accent"
             >
               <div className="hud-grid flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
