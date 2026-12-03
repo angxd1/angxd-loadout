@@ -47,6 +47,16 @@ const SCREENS: Record<string, Omit<Screen, "back">> = {
     hints: [{ keys: ["Tab"], label: "Commendations" }, menuHint()],
     phone: "Operator file",
   },
+  "/comms": {
+    code: "SCR-06 // Comms",
+    hints: [
+      { keys: ["↑", "↓"], label: "Navigate" },
+      { keys: ["Enter"], label: "Open" },
+      { keys: ["C"], label: "Copy email" },
+      menuHint(),
+    ],
+    phone: "Tap to open",
+  },
 };
 
 /** Screen code, Back target and control hints for the current route. */

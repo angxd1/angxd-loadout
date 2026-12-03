@@ -11,7 +11,7 @@ export const SCREEN_LIVE = {
   squads: true,
   loadout: true,
   barracks: true,
-  comms: false,
+  comms: true,
   intel: false,
   options: false,
 } as const;
