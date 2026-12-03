@@ -39,10 +39,10 @@ export function Frame({
   const clip = chamfer === 12 ? "chamfer" : `chamfer-${chamfer}`;
   const bracketColor = active ? "border-accent" : "border-line-strong group-focus-within/frame:border-accent";
   return (
-    <Tag className={`group/frame relative ${className}`}>
-      <div className={`${clip} h-full ${active ? "bg-line-strong" : "bg-line"} p-px`}>
+    <Tag className={`group/frame relative flex flex-col ${className}`}>
+      <div className={`${clip} flex flex-1 flex-col ${active ? "bg-line-strong" : "bg-line"} p-px`}>
         <div
-          className={`${clip} h-full ${tone === "bg-1" ? "bg-bg-1" : "bg-bg-0"} p-4 sm:p-6 ${innerClassName}`}
+          className={`${clip} flex-1 ${tone === "bg-1" ? "bg-bg-1" : "bg-bg-0"} p-4 sm:p-6 ${innerClassName}`}
         >
           {children}
         </div>
