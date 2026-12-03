@@ -57,3 +57,66 @@ export function missionSubtitle(name: string): string | undefined {
   const rest = name.split(" — ").slice(1).join(" — ").trim();
   return rest || undefined;
 }
+
+/** "AWS Student Builder Group (McMaster)" → "aws-student-builder-group-mcmaster". */
+export function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/** "AWS Student Builder Group (McMaster)" → { main: "AWS Student Builder Group", suffix: "McMaster" }. */
+export function orgParts(org: string): { main: string; suffix?: string } {
+  const m = /^(.*?)\s*\(([^)]+)\)\s*$/.exec(org);
+  return m ? { main: m[1]!.trim(), suffix: m[2]!.trim() } : { main: org.trim() };
+}
+
+/**
+ * Short org for tight labels (timeline lanes): ≥3 words → initials, keeping an
+ * all-caps first word ("AWS SBG"); otherwise the first word if the name is long.
+ */
+export function shortOrg(org: string): string {
+  const { main } = orgParts(org);
+  const words = main.split(/\s+/).filter(Boolean);
+  if (words.length >= 3) {
+    const [first, ...rest] = words;
+    const lead = first && first === first.toUpperCase() && /[A-Z]/.test(first) ? `${first} ` : (first?.[0] ?? "");
+    return `${lead}${rest.map((w) => w[0]).join("")}`.toUpperCase();
+  }
+  return main.length > 10 ? (words[0] ?? main) : main;
+}
+
+/**
+ * Emblem ↔ squad link (M4 brief §3.1): the emblem title or subtitle contains
+ * the squad role, or the role contains the emblem title (case-insensitive).
+ */
+export function emblemMatchesSquad(emblem: { title: string; subtitle?: string }, role: string): boolean {
+  if (!filled(emblem.title) || !filled(role)) return false;
+  const r = role.toLowerCase();
+  const title = emblem.title.toLowerCase();
+  const subtitle = filled(emblem.subtitle) ? emblem.subtitle.toLowerCase() : "";
+  return title.includes(r) || subtitle.includes(r) || r.includes(title);
+}
+
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+
+/** "Oct 2026" → months since year 0 (year * 12 + month index); undefined if it doesn't parse. */
+function parseMonth(text: string): number | undefined {
+  const m = /^([A-Za-z]{3})[a-z]*\.?\s+(\d{4})$/.exec(text.trim());
+  if (!m) return undefined;
+  const month = MONTHS.indexOf(m[1]!.toLowerCase());
+  return month < 0 ? undefined : Number(m[2]) * 12 + month;
+}
+
+/** "Oct 2026 – Present" → { start, end? } in months; end undefined = ongoing. */
+export function parseDateRange(dates: string | undefined): { start: number; end?: number } | undefined {
+  if (!filled(dates)) return undefined;
+  const parts = dates.split(/\s+[–—-]\s+/);
+  if (parts.length !== 2) return undefined;
+  const start = parseMonth(parts[0]!);
+  if (start === undefined) return undefined;
+  if (/^present$/i.test(parts[1]!.trim())) return { start };
+  const end = parseMonth(parts[1]!);
+  return end === undefined || end < start ? undefined : { start, end };
+}
