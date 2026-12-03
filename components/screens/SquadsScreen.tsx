@@ -150,14 +150,15 @@ export function SquadsScreen({ data, name }: { data: SquadsData; name: string })
   useEffect(() => {
     const hash = decodeURIComponent(window.location.hash.slice(1));
     const index = squads.findIndex((s) => s.id === hash);
-    if (index >= 0) {
-      // Focusing the row selects it (onFocus), so the timeline lane lights too.
-      const el = rows.current[index];
-      el?.focus({ preventScroll: true });
-      el?.scrollIntoView({ block: "start" });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on mount
-  }, []);
+    if (index < 0) return;
+    selectedRef.current = index;
+    const el = rows.current[index];
+    el?.focus({ preventScroll: true });
+    el?.scrollIntoView({ block: "start" });
+    // Select explicitly too: focus events don't fire in a background tab.
+    const frame = requestAnimationFrame(() => setSelected(index));
+    return () => cancelAnimationFrame(frame);
+  }, [squads]);
 
   useEffect(() => {
     if (squads.length === 0) return;
@@ -167,11 +168,11 @@ export function SquadsScreen({ data, name }: { data: SquadsData; name: string })
       const up = e.key === "ArrowUp" || e.key === "w" || e.key === "W";
       if (down || up) {
         e.preventDefault();
-        const onRow = rows.current.includes(document.activeElement as HTMLElement);
-        // First press from the page body picks up the selected row itself.
-        select(onRow ? selectedRef.current + (down ? 1 : -1) : selectedRef.current, true);
+        // Move from the focused row; from elsewhere, the first press picks up the selected row itself.
+        const focused = rows.current.indexOf(document.activeElement as HTMLElement);
+        select(focused >= 0 ? focused + (down ? 1 : -1) : selectedRef.current, true);
       } else if (e.key === "Enter" && rows.current.includes(document.activeElement as HTMLElement)) {
-        const mission = squads[selectedRef.current]?.linkedMission;
+        const mission = squads[rows.current.indexOf(document.activeElement as HTMLElement)]?.linkedMission;
         if (mission) {
           e.preventDefault();
           go(`/campaign/${mission.slug}`);
