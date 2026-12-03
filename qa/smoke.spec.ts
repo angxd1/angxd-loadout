@@ -547,7 +547,16 @@ test.describe("M4 screens", () => {
   test("loadout: use counts come from real links, zero-evidence skills say so", async ({ page }) => {
     await page.goto("/loadout");
     await screenReady(page, "/loadout");
-    const used: Record<string, number> = { Python: 4, TypeScript: 3, SQL: 4, React: 2, "Next.js": 2, FastAPI: 3, "AWS (EC2, S3)": 2, "Microsoft Azure": 1 };
+    const used: Record<string, string> = {
+      Python: "4 projects",
+      TypeScript: "3 projects",
+      SQL: "4 projects",
+      React: "2 projects",
+      "Next.js": "2 projects",
+      FastAPI: "3 projects",
+      "AWS (EC2, S3)": "1 project and 1 role",
+      "Microsoft Azure": "1 role",
+    };
     for (const [name, n] of Object.entries(used)) {
       await expect(page.getByRole("button", { name: `${name}, used in ${n}`, exact: true })).toHaveCount(1);
     }

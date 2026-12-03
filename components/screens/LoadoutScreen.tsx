@@ -7,7 +7,7 @@ import { ScreenHeader } from "@/components/hud/ScreenHeader";
 import { useSound } from "@/lib/audio/AudioProvider";
 import { usePhone } from "@/lib/input/usePhone";
 import { useBackKey } from "@/lib/input/useScreenNav";
-import { evidenceCount, type LoadoutData, type Skill } from "@/lib/loadout";
+import { evidenceCount, usedInLine, type LoadoutData, type Skill } from "@/lib/loadout";
 import { SkillInspect } from "./SkillInspect";
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
@@ -41,7 +41,7 @@ function SkillChip({
       aria-pressed={selected}
       aria-expanded={expanded}
       aria-controls={expanded !== undefined ? `drawer-${skill.id}` : undefined}
-      aria-label={uses > 0 ? `${skill.name}, used in ${uses}` : `${skill.name}, no linked mission`}
+      aria-label={uses > 0 ? `${skill.name}, ${usedInLine(skill).toLowerCase().replace(/\.$/, "")}` : `${skill.name}, no linked mission`}
       title={uses > 0 ? `${skill.missions.length} projects + ${skill.squads.length} roles` : undefined}
       onFocus={onFocus}
       onClick={onClick}

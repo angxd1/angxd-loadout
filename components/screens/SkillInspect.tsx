@@ -66,7 +66,7 @@ function CoverageStrip({ skill, missions, compact }: { skill: Skill; missions: L
           return (
             <li key={m.slug} style={{ ["--d" as string]: `${i * 30}ms` }} className={on ? "cov-on" : undefined}>
               {on ? (
-                <Link href={`/campaign/${m.slug}`} onClick={link(`/campaign/${m.slug}`)} title={m.short} aria-label={`Mission ${pad2(m.pos)}: ${m.short}`} className={`${cell} border-data text-data hover:bg-data/10`}>
+                <Link href={`/campaign/${m.slug}`} onClick={link(`/campaign/${m.slug}`)} tabIndex={-1} title={m.short} aria-label={`Mission ${pad2(m.pos)}: ${m.short}`} className={`${cell} border-data text-data hover:bg-data/10`}>
                   {pad2(m.pos)}
                   <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 bg-data" />
                 </Link>
