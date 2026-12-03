@@ -13,5 +13,5 @@ export const SCREEN_LIVE = {
   barracks: true,
   comms: true,
   intel: true,
-  options: false,
+  options: true,
 } as const;

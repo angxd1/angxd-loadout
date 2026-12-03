@@ -62,6 +62,11 @@ const SCREENS: Record<string, Omit<Screen, "back">> = {
     hints: [{ keys: ["Enter"], label: "Open PDF" }, { keys: ["D"], label: "Download" }, menuHint()],
     phone: "Resume · PDF",
   },
+  "/options": {
+    code: "SCR-08 // Options",
+    hints: [{ keys: ["↑", "↓"], label: "Navigate" }, { keys: ["←", "→"], label: "Change" }, menuHint()],
+    phone: "Saved on this device",
+  },
 };
 
 /** Screen code, Back target and control hints for the current route. */

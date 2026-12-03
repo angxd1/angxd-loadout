@@ -184,10 +184,10 @@ export function buildMenuPreviews(content: Content): MenuEntry[] {
         return {
           ...base,
           action: SCREEN_LIVE.options ? action : { type: "options" },
-          description: "Sound and boot settings. Motion follows your system setting.",
+          description: SCREEN_LIVE.options ? "Sound, ambient, motion and boot. Saved on this device." : "Sound and boot settings. Motion follows your system setting.",
           visual: { kind: "options" },
           readout: rows({ key: "Controls", value: "Keyboard · Mouse · Touch" }),
-          cta: "Edit settings",
+          cta: SCREEN_LIVE.options ? "Open settings" : "Edit settings",
           routeLine: SCREEN_LIVE.options ? line : "Route // This panel",
         };
       case "recruiter":
