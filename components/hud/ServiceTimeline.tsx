@@ -38,11 +38,11 @@ export function ServiceTimeline({ squads, now, selected, className = "" }: Servi
         </figcaption>
 
         <div aria-hidden="true" className="mt-3 flex gap-3">
-          <div className="w-16 shrink-0 pt-6 md:w-[88px]">
+          <div className="w-[84px] shrink-0 pt-6 md:w-[104px]">
             {lanes.map((s) => (
               <span
                 key={s.id}
-                className={`block truncate font-mono text-[11px] leading-6 font-medium tracking-[0.08em] uppercase transition-colors duration-[120ms] ${
+                className={`block font-mono text-[10px] leading-6 font-medium tracking-normal whitespace-nowrap uppercase md:text-[11px] md:tracking-[0.08em] transition-colors duration-[120ms] ${
                   s.id === selected ? "text-text-0" : "text-text-2"
                 }`}
               >
@@ -79,7 +79,7 @@ export function ServiceTimeline({ squads, now, selected, className = "" }: Servi
                   >
                     <span className={`h-full flex-1 transition-colors duration-[120ms] ${on ? "bg-data" : "bg-line-strong"}`} />
                     {s.lane.end === undefined ? (
-                      <span className="absolute -right-2.5 text-[10px] leading-none text-ok">▸</span>
+                      <span className="absolute -right-3 text-sm leading-none text-ok">▸</span>
                     ) : (
                       <span className={`h-3 w-0.5 ${on ? "bg-data" : "bg-text-2"}`} />
                     )}
