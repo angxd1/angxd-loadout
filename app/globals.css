@@ -398,3 +398,23 @@ html[data-boot="done"] .boot-overlay {
 .drawer-in {
   animation: drawer-in 200ms var(--ease-out) both;
 }
+
+/* BARRACKS commendations: frame strokes draw in, lit parts land last (§3.3). */
+@keyframes com-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+.commendation .com-draw {
+  stroke-dasharray: 1;
+  animation: com-draw 400ms var(--ease-out) var(--d, 0ms) both;
+}
+.commendation .com-lit {
+  animation: fade-in 200ms linear calc(var(--d, 0ms) + 400ms) both;
+}
+.commendation .com-mark {
+  transition: stroke 120ms linear;
+}
+.group\/com:hover .commendation .com-mark,
+.group\/com:focus-visible .commendation .com-mark {
+  stroke: var(--accent);
+}
