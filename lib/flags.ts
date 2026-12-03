@@ -10,7 +10,7 @@ export const SCREEN_LIVE = {
   campaign: true,
   squads: true,
   loadout: true,
-  barracks: false,
+  barracks: true,
   comms: false,
   intel: false,
   options: false,

@@ -42,6 +42,11 @@ const SCREENS: Record<string, Omit<Screen, "back">> = {
     ],
     phone: "Tap a skill",
   },
+  "/barracks": {
+    code: "SCR-05 // Barracks",
+    hints: [{ keys: ["Tab"], label: "Commendations" }, menuHint()],
+    phone: "Operator file",
+  },
 };
 
 /** Screen code, Back target and control hints for the current route. */

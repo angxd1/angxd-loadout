@@ -418,3 +418,12 @@ html[data-boot="done"] .boot-overlay {
 .group\/com:focus-visible .commendation .com-mark {
   stroke: var(--accent);
 }
+
+/* Service-record values: stepped clip reveal, never a count-up (§3.3). */
+@keyframes value-reveal {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+.value-reveal {
+  animation: value-reveal 200ms steps(8, end) var(--d, 0ms) both;
+}
