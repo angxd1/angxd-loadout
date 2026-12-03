@@ -7,8 +7,11 @@ export type ReadoutRow = {
   href?: string;
 };
 
-/** Key/value rows with dot leaders: `LOCATION ...... HAMILTON, ON`. */
-export function Readout({ rows, className = "" }: { rows: ReadoutRow[]; className?: string }) {
+/**
+ * Key/value rows with dot leaders: `LOCATION ...... HAMILTON, ON`.
+ * Values truncate by default; `wrap` lets long values wrap (right-aligned, ≤60%).
+ */
+export function Readout({ rows, className = "", wrap = false }: { rows: ReadoutRow[]; className?: string; wrap?: boolean }) {
   if (rows.length === 0) return null;
   return (
     <dl className={`space-y-2 font-mono text-xs tracking-[0.08em] uppercase ${className}`}>
@@ -19,7 +22,7 @@ export function Readout({ rows, className = "" }: { rows: ReadoutRow[]; classNam
           <div key={row.key} className="flex items-baseline gap-2">
             <dt className="shrink-0 text-text-2">{row.key}</dt>
             <span aria-hidden="true" className="min-w-4 flex-1 translate-y-[-3px] border-b border-dotted border-line-strong" />
-            <dd className={`min-w-0 truncate text-right ${tone}`}>
+            <dd className={`min-w-0 text-right ${wrap ? "max-w-[60%] leading-snug text-balance" : "truncate"} ${tone}`}>
               {row.href ? (
                 <a
                   href={row.href}
