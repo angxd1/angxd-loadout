@@ -206,7 +206,7 @@ export function CommsScreen({ data }: { data: CommsData }) {
                     ●
                   </span>
                   Lobby {"// "}Offline —{" "}
-                  <a href={`mailto:${email}`} className="text-text-1 underline-offset-4 hover:text-text-0 hover:underline">
+                  <a href={`mailto:${email}`} className="inline-flex min-h-6 items-center text-text-1 underline-offset-4 hover:text-text-0 hover:underline">
                     Email me ›
                   </a>
                 </p>

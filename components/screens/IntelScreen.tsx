@@ -84,7 +84,7 @@ export function IntelScreen({ data }: { data: IntelData }) {
 
           <p className="mt-6 font-mono text-[11px] tracking-[0.08em] text-text-2 uppercase">
             Prefer one page?{" "}
-            <a href="/recruiter" className="text-text-1 underline-offset-4 hover:text-text-0 hover:underline">
+            <a href="/recruiter" className="inline-flex min-h-6 items-center text-text-1 underline-offset-4 hover:text-text-0 hover:underline">
               Recruiter mode ›
             </a>
           </p>
