@@ -93,7 +93,7 @@ function ServiceRow({
                   </ol>
                 ) : null}
                 {squad.commendation || squad.linkedMission ? (
-                  <div className="mt-auto flex flex-wrap gap-3 pt-1">
+                  <div className="flex flex-wrap gap-3 pt-1">
                     {squad.commendation ? (
                       <Link href="/barracks#commendations" onClick={link("/barracks#commendations")} className={ghostLink}>
                         <Medal id={squad.commendation.id} size={24} />
