@@ -221,7 +221,7 @@ async function main() {
 
         const options = await open(ctx, "/options");
         await settle(options, 900);
-        await options.locator('[role="group"][aria-label^="Motion"]').focus();
+        await options.locator('div[role="group"][aria-label^="Motion"]').focus();
         await options.keyboard.press("ArrowRight");
         await settle(options, 400);
         await shot(options, `options-motion-reduced-${tag}`);

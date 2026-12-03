@@ -563,7 +563,7 @@ test.describe("M4 screens", () => {
     await page.goto("/loadout?skill=hackathon-podium-finisher");
     await screenReady(page, "/loadout");
     const panel = page.locator("main .md\\:col-span-5");
-    await expect(panel.getByRole("link", { name: /dextera/i })).toBeVisible();
+    await expect(panel.getByRole("link", { name: /dextera/i }).first()).toBeVisible();
     await expect(panel.getByRole("link", { name: /doceo/i })).toHaveCount(0);
     await page.goto("/loadout?skill=sql");
     await expect(panel.getByText(/via postgresql/i).first()).toBeVisible();
@@ -573,10 +573,14 @@ test.describe("M4 screens", () => {
     await page.goto("/barracks");
     const norm = (t: string) => (/^\d+$/.test(t) ? String(Number(t)) : t);
     const allowed = new Set((JSON.stringify(content).match(/\d+\+?/g) ?? []).map(norm));
+    // Visible text nodes outside aria-hidden decoration, space-separated.
     const text = await page.locator("main").evaluate((main) => {
-      const clone = main.cloneNode(true) as HTMLElement;
-      clone.querySelectorAll('[aria-hidden="true"]').forEach((el) => el.remove());
-      return clone.innerText;
+      const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+      const parts: string[] = [];
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        if (!n.parentElement?.closest('[aria-hidden="true"]')) parts.push(n.textContent ?? "");
+      }
+      return parts.join(" ");
     });
     for (const token of text.match(/\d+\+?/g) ?? []) expect(allowed.has(norm(token)), token).toBe(true);
     for (const r of content.serviceRecord) await expect(page.getByText(r.value, { exact: true }).first()).toBeVisible();
@@ -602,7 +606,7 @@ test.describe("M4 screens", () => {
   test("options: REDUCED motion applies, persists across reload, and can be undone", async ({ page }) => {
     await page.goto("/options");
     await screenReady(page, "/options");
-    const row = page.locator('[role="group"][aria-label^="Motion"]');
+    const row = page.locator('div[role="group"][aria-label^="Motion"]');
     await row.focus();
     await page.keyboard.press("ArrowRight");
     await expect(page.locator('html[data-motion="reduce"]')).toBeAttached();
