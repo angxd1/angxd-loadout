@@ -272,7 +272,7 @@ test.describe("hidden emblem", () => {
     await expect(page).toHaveURL(/\/menu$/);
   });
 
-  test("B goes back when the code isn't armed, and nothing unlocks on OPTIONS", async ({ page }) => {
+  test("the code never unlocks on OPTIONS", async ({ page }) => {
     await page.goto("/options");
     await screenReady(page, "/options");
     await page.locator("body").click({ position: { x: 5, y: 300 } });
