@@ -4,7 +4,7 @@
  * is unsupported, locked or disabled, play() is a no-op.
  */
 
-export type Cue = "tick" | "confirm" | "back" | "boot" | "stamp";
+export type Cue = "tick" | "confirm" | "back" | "boot" | "stamp" | "unlock" | "fail";
 
 type Voice = { stop: () => void };
 
@@ -141,7 +141,7 @@ export function setAmbientWanted(on: boolean): void {
   syncAmbient();
 }
 
-/** Every cue, for OPTIONS › SOUND test chips. */
+/** Cues for OPTIONS › SOUND test chips. `unlock` and `fail` stay off the list (the first would give the hidden emblem away). */
 export const CUES: readonly Cue[] = ["tick", "confirm", "back", "stamp", "boot"];
 
 function makeNoise(c: AudioContext): AudioBuffer {
@@ -239,6 +239,22 @@ function render(c: AudioContext, cue: Cue): AudioScheduledSourceNode[] {
         tone(c, out, { type: "sine", from: 160, to: 70, start: t, length: 0.06, peak: 0.8 }),
         burst(c, out, { filter: "lowpass", freq: 600, start: t, decay: 0.05, peak: 0.5 }),
       );
+    case "unlock": {
+      // Three rising blips (M6 brief §3.3.3): deliberately not a melody.
+      const lp = lowpass(c, 5000);
+      return [660, 880, 1320].map((f, i) =>
+        tone(c, lp, { type: "triangle", from: f, start: t + i * 0.047, length: 0.035, peak: 0.6 }),
+      );
+    }
+    case "fail": {
+      // Falling two-tone through a low-pass, plus a short noise tail (§3.2.6).
+      const lp = lowpass(c, 1200);
+      return sources(
+        tone(c, lp, { type: "square", from: 330, start: t, length: 0.055, peak: 0.45 }),
+        tone(c, lp, { type: "square", from: 165, start: t + 0.065, length: 0.055, peak: 0.45 }),
+        burst(c, out, { filter: "lowpass", freq: 900, start: t + 0.12, decay: 0.04, peak: 0.08 }),
+      );
+    }
   }
 }
 
