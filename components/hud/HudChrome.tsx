@@ -10,6 +10,7 @@ import { Disclaimer } from "./Disclaimer";
 import { Emblem } from "./Emblem";
 import { HudClock } from "./HudClock";
 import { KeyCap } from "./KeyCap";
+import { LinkStatus, LinkStatusPhone, LinkStatusSr } from "./LinkStatus";
 import { useScreenTransition } from "./ScreenTransition";
 import { SoundToggle } from "./SoundToggle";
 import { Ticker } from "./Ticker";
@@ -146,7 +147,8 @@ export function RecruiterLink({ compactOnPhone = false }: { compactOnPhone?: boo
 /**
  * Persistent HUD for every Loadout screen after the title (DESIGN.md §2):
  * name + role top-left; recruiter mode, sound and ESC BACK top-right; ticker,
- * screen code, control hints, clock and build bottom. Phone: a fixed bottom bar.
+ * live connection status, control hints, clock and build bottom (the screen
+ * code moved to data-screen-code in M5). Phone: a fixed bottom bar.
  */
 export function HudChrome({ name, role, timezone, city, buildLabel, tickerLines, missions, resume, children }: HudChromeProps) {
   const pathname = usePathname();
@@ -218,10 +220,11 @@ export function HudChrome({ name, role, timezone, city, buildLabel, tickerLines,
       <div className="flex-1">{children}</div>
 
       {/* Desktop / tablet bottom HUD */}
-      <footer className="relative z-40 hidden border-t border-line bg-bg-0 md:block">
+      <LinkStatusSr />
+      <footer data-screen-code={screen.code} className="relative z-40 hidden border-t border-line bg-bg-0 md:block">
         {pathname === "/menu" ? <Ticker lines={tickerLines} label="Status lines" /> : null}
         <div className="mx-auto grid h-10 max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-4 border-t border-line px-6 font-mono text-[11px] tracking-[0.08em] uppercase lg:px-8">
-          <span className="text-text-2">{screen.code}</span>
+          <LinkStatus />
           <span className="flex items-center gap-6 text-text-1">
             {screen.hints.map((h) => (
               <span key={h.label} className="hidden items-center gap-1.5 pointer-fine:flex">
@@ -261,7 +264,10 @@ export function HudChrome({ name, role, timezone, city, buildLabel, tickerLines,
         <span aria-hidden="true" className="font-mono text-[11px] tracking-[0.08em] text-text-2 uppercase">
           {screen.phone}
         </span>
-        <span className="px-3">{timezone ? <HudClock timezone={timezone} compact /> : null}</span>
+        <span className="flex items-center gap-2 px-3">
+          <LinkStatusPhone />
+          {timezone ? <HudClock timezone={timezone} compact /> : null}
+        </span>
       </nav>
     </div>
   );
