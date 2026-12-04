@@ -8,12 +8,13 @@ export const display = Barlow_Condensed({
   display: "swap",
 });
 
-/** HUD labels, data, code. */
+/** HUD labels, data, code. Not preloaded: it's mostly small labels, never the LCP text. */
 export const mono = JetBrains_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
   variable: "--font-jetbrains",
   display: "swap",
+  preload: false,
 });
 
 /** Body copy. */
