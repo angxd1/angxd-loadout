@@ -8,13 +8,12 @@ export const display = Barlow_Condensed({
   display: "swap",
 });
 
-/** HUD labels, data, code. Not preloaded: it's mostly small labels, never the LCP text. */
+/** HUD labels, data, code. Preloaded: a late swap reflowed the briefing stamp row (CLS 0.048). */
 export const mono = JetBrains_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
   variable: "--font-jetbrains",
   display: "swap",
-  preload: false,
 });
 
 /** Body copy. */
