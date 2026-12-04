@@ -352,6 +352,7 @@ html[data-boot="done"] .boot-overlay {
   .boot-overlay { display: none; }
   .title-wordmark::after { display: none; }
   .arch-packet { display: none; }
+  .live-dots > span, .sig-step, .tx-sweep { animation: none !important; }
 }
 
 /* Same rules when the visitor picks MOTION: REDUCED in OPTIONS (html[data-motion]). */
@@ -368,6 +369,7 @@ html[data-motion="reduce"] {
   .boot-overlay { display: none; }
   .title-wordmark::after { display: none; }
   .arch-packet { display: none; }
+  .live-dots > span, .sig-step, .tx-sweep { animation: none !important; }
 }
 
 .capitalize-first::first-letter { text-transform: uppercase; }
@@ -442,4 +444,70 @@ html[data-motion="reduce"] {
 }
 .value-reveal {
   animation: value-reveal 200ms steps(8, end) var(--d, 0ms) both;
+}
+
+/* ── M5 live widgets ─────────────────────────────────────────────── */
+
+/* "CONNECTING···": three dots stepping in at 1Hz. Reduced motion: static. */
+@keyframes live-dots {
+  0% { width: 1ch; }
+  33.33% { width: 2ch; }
+  66.66% { width: 3ch; }
+}
+.live-dots > span {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  width: 3ch;
+  animation: live-dots 3s step-end infinite;
+}
+
+/* SignalGlyph connecting: one bar lit at a time, 1→4 at 2Hz. */
+@keyframes sig-step {
+  0% { fill: var(--text-2); stroke: var(--text-2); }
+  25% { fill: transparent; stroke: var(--line-strong); }
+}
+.sig-step {
+  animation: sig-step 2s step-end var(--d, 0ms) infinite;
+}
+
+@keyframes live-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.live-fade { animation: live-fade 160ms var(--ease-out) both; }
+@keyframes live-digit {
+  from { opacity: 0.4; }
+  to { opacity: 1; }
+}
+.live-digit { animation: live-digit 160ms var(--ease-out) both; }
+
+/* Lobby: new rows open from 0 height (grid-rows trick) and fade in. */
+@keyframes lobby-row-in {
+  from { grid-template-rows: 0fr; opacity: 0; }
+  to { grid-template-rows: 1fr; opacity: 1; }
+}
+.lobby-row-in {
+  display: grid;
+  animation: lobby-row-in 240ms var(--ease-out) both;
+}
+.lobby-row-in > * { min-height: 0; overflow: hidden; }
+
+/* Own post: --ok left edge that fades after the SENT hold. */
+@keyframes lobby-sent {
+  0%, 90% { border-left-color: var(--ok); }
+  100% { border-left-color: transparent; }
+}
+.lobby-sent {
+  border-left: 2px solid transparent;
+  animation: lobby-sent 4400ms linear both;
+}
+
+/* SEND button while posting: six segments sweep left → right. */
+@keyframes tx-sweep {
+  0%, 100% { opacity: 0.15; }
+  16% { opacity: 1; }
+}
+.tx-sweep {
+  animation: tx-sweep 600ms linear var(--d, 0ms) infinite;
 }
