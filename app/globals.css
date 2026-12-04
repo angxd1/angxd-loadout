@@ -553,3 +553,10 @@ html[data-motion="reduce"] {
   transform: perspective(400px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
   transition: transform 120ms var(--ease-out);
 }
+
+/* 404 h1: one RGB-split frame at first paint (≤120ms), reading as the cut into an error state. */
+@keyframes fail-glitch {
+  0%, 99% { text-shadow: 2px 0 rgb(245 165 36 / 0.6), -2px 0 rgb(92 225 230 / 0.6); transform: translateX(1px); }
+  100% { text-shadow: none; transform: none; }
+}
+.fail-glitch { animation: fail-glitch 110ms steps(1, end) 1; }
