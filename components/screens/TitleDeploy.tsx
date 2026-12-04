@@ -98,6 +98,7 @@ export function DeployPrompt() {
         <span className="inline-flex items-center gap-2">
           <span className="blink-text">Press</span>
           <PadGlyph button="south" />
+          <span className="sr-only">select</span>
           <span className="blink-text">to deploy</span>
         </span>
       ) : (
