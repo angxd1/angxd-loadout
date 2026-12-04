@@ -9,7 +9,8 @@
     "test": "tsx --test test/*.test.ts",
     "synth": "cdk synth",
     "diff": "cdk diff",
-    "deploy": "cdk deploy"
+    "deploy": "cdk deploy",
+    "local": "tsx scripts/local-api.ts"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.1184.0",
