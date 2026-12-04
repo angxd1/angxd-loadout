@@ -11,7 +11,7 @@ The live layer of the portfolio: **players online** in the HUD, **site visit and
  API Gateway HTTP API ── stage throttle 10 req/s (burst 20); POST /lobby 1 req/s (burst 3)
    │
    ▼
- Lambda (Node 24, arm64, 128 MB, 5 s) ── lambda/api: routes, rate limits, filters
+ Lambda (Node 24, arm64, 128 MB, 5 s; Node 20 is deprecated on Lambda) ── lambda/api: routes, rate limits, filters
    │
    ▼
  DynamoDB (on demand, capped at 25 read / 25 write units/s, TTL on `ttl`)
@@ -34,7 +34,7 @@ The raw IP address is **never stored**. Each request's IP is hashed with SHA-256
 
 ## Abuse protection
 
-Each layer caps the one below it, so even a sustained attack can only cost a couple of dollars a day, and you get an email long before it adds up.
+Each layer caps the one below it, so even a sustained attack can only cost a few dollars a day, and you get an email long before it adds up.
 
 | Layer | Limit |
 |---|---|
@@ -47,14 +47,16 @@ Each layer caps the one below it, so even a sustained attack can only cost a cou
 | DynamoDB | max 25 read + 25 write units/s (throttled, not billed, above that) |
 | Request size | bodies over 2 KB are refused |
 | Origin | POSTs must come from an allowed `Origin` |
-| Lobby content | names: letters, numbers, spaces and `. _ ' -`; no links or URLs; profanity filter (leetspeak, spacing and stretched spellings); control and invisible characters stripped; a hidden honeypot field silently drops bots |
+| Lobby content | names: letters in any script (with combining marks), numbers, spaces, `. _ '`, dashes and emoji; no links or URLs; profanity filter (leetspeak, spacing and stretched spellings); control and invisible characters stripped; a hidden honeypot field silently drops bots |
 | Alerts | email when >5,000 requests in an hour, when the Lambda errors, and when the month's bill (actual or forecast) passes $1 |
 
-Worst case with every cap saturated around the clock is roughly $2/day. Typical portfolio traffic (≤10k visits/month) costs **$0–$0.50/month**: Lambda and DynamoDB stay inside the always-free allowances, and API Gateway charges about $1 per million requests.
+The API Gateway throttles are shared by everyone, by design: they protect the bill, not fairness. A single abusive client can saturate them, and then the live widgets show OFFLINE for everyone until it stops. The site keeps working, and the per-visitor limits stop any one visitor from filling the guestbook or skewing the counts.
+
+Worst case with every cap saturated around the clock is roughly $2.50–3/day (API Gateway ~$0.90, DynamoDB writes ~$1.40, plus Lambda and reads). Typical portfolio traffic (≤10k visits/month) costs **$0–$0.50/month**: Lambda and DynamoDB stay inside the always-free allowances, and API Gateway charges about $1 per million requests.
 
 ## Deploy
 
-Prerequisites: an AWS account, the AWS CLI configured (`aws configure` or SSO), and Node 20+.
+Prerequisites: an AWS account, the AWS CLI configured (`aws configure` or SSO), and Node 22+.
 
 ```bash
 cd infra
@@ -63,7 +65,7 @@ npx cdk bootstrap            # once per account/region
 npx cdk deploy -c alertEmail=you@example.com
 ```
 
-- `alertEmail` turns on the budget and alarms. AWS sends a confirmation email for the alarm topic; click it. It's passed at deploy time and never committed.
+- `alertEmail` turns on the budget and alarms. Without it, synth prints a warning and **no** budget or alarms are created, so always pass it for a real deploy. AWS sends a confirmation email for the alarm topic; click it. It's passed at deploy time and never committed.
 - Optional context: `-c allowedOrigins=https://a.example,https://b.example` (default: production only), `-c budgetLimitUsd=2`.
 - The region comes from your AWS CLI profile (`AWS_REGION` / `CDK_DEFAULT_REGION`).
 - Mission slugs come from `../content/content.json` at deploy time. Redeploy after adding a mission so its views count.
@@ -90,7 +92,7 @@ The word list is in `lambda/api/blocklist.ts`, ROT13-encoded so the repo doesn't
 ## Develop and test
 
 ```bash
-npm test                     # 30+ unit tests: rate limits, filters, dedupe, stack guardrails
+npm test                     # 33 unit tests: rate limits, filters, dedupe, stack guardrails
 npm run local                # the real handlers on http://localhost:8787 with an in-memory store
 ```
 
