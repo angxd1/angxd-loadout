@@ -81,8 +81,12 @@ async function main() {
       });
       await take("/menu", {}, "menu-online-stats", undefined, true);
       if (vp.name === "desktop") await take("/campaign", {}, "campaign-online-views");
-      await take("/squads", { online: 3 }, "squads-online");
-      await take("/squads", { online: 1 }, "squads-online-just-you");
+      const toBottom = (p: Page) => p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)).then(() => p.waitForTimeout(300));
+      await take("/squads", { online: 3 }, "squads-online", toBottom);
+      await take("/squads", { online: 1 }, "squads-online-just-you", toBottom);
+      await take("/squads", { presenceHang: true }, "squads-connecting", async (p) => {
+        await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      });
 
       await take("/comms", { lobby: "down" }, "comms-offline", async (p) => {
         await p.getByText("CH-01 // No signal").waitFor({ timeout: 8000 });
@@ -115,6 +119,14 @@ async function main() {
         await p.waitForTimeout(200);
       });
       await take("/recruiter", {}, "recruiter");
+    }
+    // Compact HUD (768–1279): the bottom bar must not wrap.
+    const compact = { name: "desktop", width: 1024, height: 768 } as unknown as Viewport;
+    for (const [path, name] of [["/comms", "hud-compact-comms-1024"], ["/menu", "hud-compact-menu-1024"]] as const) {
+      const p = await page(browser, compact, path, {});
+      await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      await shot(p, name);
+      await p.context().close();
     }
     await browser.close();
   } finally {

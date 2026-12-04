@@ -21,10 +21,12 @@ export const SAMPLE_STATS = {
 
 export type Scenario = {
   online?: number;
+  /** Heartbeats never answer (HUD stays "connecting" up to 6s). */
+  presenceHang?: boolean;
   /** Lobby GET: messages, "hang" (never answers) or "down" (503). */
   lobby?: typeof SAMPLE_MESSAGES | "hang" | "down";
   /** Lobby POST outcome. */
-  post?: "ok" | "hang" | "cooldown" | "rejected" | "down";
+  post?: "ok" | "hang" | "cooldown" | "rejected" | "rejected-links" | "down";
   stats?: typeof SAMPLE_STATS | "down";
   /** Everything 503 (API down). */
   down?: boolean;
@@ -54,7 +56,10 @@ export async function mockApi(target: Page | BrowserContext, s: Scenario = {}) {
     }
     calls.push(`${method} ${path}`);
     if (s.down) return json(route, 503, { error: "unavailable" });
-    if (path === "/presence/heartbeat" || path === "/presence") return json(route, 200, { online: s.online ?? 3 });
+    if (path === "/presence/heartbeat" || path === "/presence") {
+      if (s.presenceHang) return new Promise<void>(() => {});
+      return json(route, 200, { online: s.online ?? 3 });
+    }
     if (path === "/stats") return s.stats === "down" ? json(route, 503, { error: "unavailable" }) : json(route, 200, s.stats ?? SAMPLE_STATS);
     if (path === "/lobby" && method === "GET") {
       if (s.lobby === "hang") return new Promise<void>(() => {});
@@ -70,6 +75,8 @@ export async function mockApi(target: Page | BrowserContext, s: Scenario = {}) {
           return json(route, 429, { error: "rate_limited", retryAfter: 42 }, { "retry-after": "42" });
         case "rejected":
           return json(route, 400, { error: "rejected", reason: "language" });
+        case "rejected-links":
+          return json(route, 400, { error: "rejected", reason: "links" });
         case "down":
           return json(route, 503, { error: "unavailable" });
         default: {

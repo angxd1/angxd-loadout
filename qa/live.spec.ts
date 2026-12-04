@@ -83,7 +83,16 @@ test.describe("stats", () => {
     await page.goto("/menu");
     await expect(page.getByText("Deployments")).toBeVisible();
     await expect(page.getByText("1,204")).toBeVisible();
-    await expect(page.getByText("Site visits since Dec 2026.")).toBeVisible();
+    await expect(page.getByText("Since Dec 2026", { exact: true })).toBeVisible();
+  });
+
+  test("menu still fits 1440×900 once stats load", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await mockApi(page);
+    await page.goto("/menu");
+    await expect(page.getByText("1,204")).toBeVisible();
+    const { scroll, inner } = await page.evaluate(() => ({ scroll: document.documentElement.scrollHeight, inner: window.innerHeight }));
+    expect(scroll).toBeLessThanOrEqual(inner);
   });
 
   test("menu hides deployments when /stats fails", async ({ page }) => {
@@ -148,8 +157,9 @@ test.describe("lobby", () => {
     await page.locator("#lobby-name").fill("Ada");
     await page.locator("#lobby-message").fill("again");
     await page.locator("#lobby-message").press("Enter");
-    await expect(page.getByText("Cooldown — try again in 42s.")).toBeVisible();
-    await expect(page.getByRole("button", { name: /Cooldown/ })).toBeDisabled();
+    await expect(page.getByText("Cooldown — try again in 42 sec.")).toBeVisible();
+    // aria-disabled (not disabled) so focus stays on the button during the cooldown.
+    await expect(page.getByRole("button", { name: /Cooldown/ })).toHaveAttribute("aria-disabled", "true");
     await expect(page.getByRole("button", { name: /Cooldown/ })).toContainText(/0:4\d/);
     await expect(page.locator("#lobby-message")).toHaveValue("again");
   });
@@ -166,6 +176,15 @@ test.describe("lobby", () => {
     await expect(page.locator("#lobby-message")).toBeFocused();
   });
 
+  test("a link is refused with its own message", async ({ page }) => {
+    await mockApi(page, { post: "rejected-links" });
+    await page.goto("/comms");
+    await page.locator("#lobby-name").fill("Ada");
+    await page.locator("#lobby-message").fill("see spam.com");
+    await page.locator("#lobby-message").press("Enter");
+    await expect(page.getByText(/links aren’t allowed in the lobby/)).toBeVisible();
+  });
+
   test("Esc in a field blurs; a second Esc goes back to the menu", async ({ page }) => {
     await mockApi(page);
     await page.goto("/comms");
@@ -174,6 +193,8 @@ test.describe("lobby", () => {
     await expect(page.locator("#lobby-message")).toHaveValue("c");
     await page.keyboard.press("Escape");
     await expect(page.locator("#lobby-message")).not.toBeFocused();
+    await expect(page.locator("#lobby-form-title")).toBeFocused();
+    await expect(page.locator("#lobby-form-title")).toBeVisible();
     await expect(page).toHaveURL(/\/comms$/);
     await page.keyboard.press("Escape");
     await expect(page).toHaveURL(/\/menu$/);
