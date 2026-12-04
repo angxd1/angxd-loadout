@@ -3,9 +3,9 @@ import { MissionFailed } from "@/components/screens/MissionFailed";
 import { missionRefs } from "@/lib/campaign.server";
 import { content, filled } from "@/lib/content";
 
+/** Next.js already adds `robots: noindex` to 404 responses. */
 export const metadata: Metadata = {
   title: "Mission failed (404)",
-  robots: { index: false },
 };
 
 /** One 404 for unknown routes, nested routes and unknown mission slugs (M6 brief §3.2.1). */
