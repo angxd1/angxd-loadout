@@ -2,7 +2,7 @@ import { Disclaimer } from "@/components/hud/Disclaimer";
 import { Emblem } from "@/components/hud/Emblem";
 import { HudClock } from "@/components/hud/HudClock";
 import { keepSegments } from "@/components/hud/NoBreak";
-import { RecruiterLink } from "@/components/hud/HudChrome";
+import { RecruiterLink } from "@/components/hud/RecruiterLink";
 import { StatusChip } from "@/components/recruiter/StatusChip";
 import { DeployPrompt, DeployZone } from "./TitleDeploy";
 

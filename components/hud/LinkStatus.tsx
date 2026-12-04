@@ -35,7 +35,7 @@ export function LinkStatus() {
   const { link, online } = useLive();
   const count = link === "connected" && online !== undefined ? online : undefined;
   return (
-    <span aria-hidden="true" data-link={link} className="flex min-w-[320px] items-center gap-2 text-text-2">
+    <span aria-hidden="true" data-link={link} className="flex min-w-[112px] items-center gap-2 whitespace-nowrap text-text-2 xl:min-w-[320px]">
       <SignalGlyph state={link} />
       <span key={link} className="live-fade flex items-center whitespace-nowrap">
         {count !== undefined ? (

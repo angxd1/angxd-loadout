@@ -11,6 +11,7 @@ import { Emblem } from "./Emblem";
 import { HudClock } from "./HudClock";
 import { KeyCap } from "./KeyCap";
 import { LinkStatus, LinkStatusPhone, LinkStatusSr } from "./LinkStatus";
+import { RecruiterLink } from "./RecruiterLink";
 import { useScreenTransition } from "./ScreenTransition";
 import { SoundToggle } from "./SoundToggle";
 import { Ticker } from "./Ticker";
@@ -123,27 +124,6 @@ type HudChromeProps = {
   children: ReactNode;
 };
 
-/** Ghost link used for RECRUITER MODE on the title and in the HUD. */
-export function RecruiterLink({ compactOnPhone = false }: { compactOnPhone?: boolean }) {
-  return (
-    <Link
-      href="/recruiter"
-      aria-label="Recruiter mode"
-      className="inline-flex h-11 items-center border border-line-strong px-4 font-mono text-xs font-medium tracking-[0.08em] whitespace-nowrap text-text-0 uppercase transition-colors duration-[120ms] hover:bg-bg-2 focus-visible:border-accent md:h-10"
-    >
-      {compactOnPhone ? (
-        <>
-          <span className="md:hidden">Recruiter</span>
-          <span className="hidden md:inline">Recruiter mode</span>
-        </>
-      ) : (
-        "Recruiter mode"
-      )}
-      <span aria-hidden="true">&nbsp;↗</span>
-    </Link>
-  );
-}
-
 /**
  * Persistent HUD for every Loadout screen after the title (DESIGN.md §2):
  * name + role top-left; recruiter mode, sound and ESC BACK top-right; ticker,
@@ -227,7 +207,7 @@ export function HudChrome({ name, role, timezone, city, buildLabel, tickerLines,
           <LinkStatus />
           <span className="flex items-center gap-6 text-text-1">
             {screen.hints.map((h) => (
-              <span key={h.label} className="hidden items-center gap-1.5 pointer-fine:flex">
+              <span key={h.label} className="hidden items-center gap-1.5 whitespace-nowrap pointer-fine:flex">
                 {h.keys.map((k) => (
                   <KeyCap key={k}>{k}</KeyCap>
                 ))}{" "}
@@ -236,7 +216,7 @@ export function HudChrome({ name, role, timezone, city, buildLabel, tickerLines,
             ))}
             <span className="hidden pointer-coarse:inline">Tap select · ‹ Back</span>
           </span>
-          <span className="flex items-center justify-end gap-2 text-text-2">
+          <span className="flex items-center justify-end gap-2 whitespace-nowrap text-text-2">
             {timezone ? <HudClock timezone={timezone} city={city} /> : null}
             <span className="normal-case">· {buildLabel}</span>
           </span>
@@ -264,8 +244,9 @@ export function HudChrome({ name, role, timezone, city, buildLabel, tickerLines,
         <span aria-hidden="true" className="font-mono text-[11px] tracking-[0.08em] text-text-2 uppercase">
           {screen.phone}
         </span>
-        <span className="flex items-center gap-2 px-3">
+        <span className="flex items-center gap-3 px-3">
           <LinkStatusPhone />
+          <span aria-hidden="true" className="h-3 w-px bg-line-strong" />
           {timezone ? <HudClock timezone={timezone} compact /> : null}
         </span>
       </nav>
