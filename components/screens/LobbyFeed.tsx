@@ -24,7 +24,7 @@ function spoken(iso: string): string {
 function Row({ m, own, fresh }: { m: LobbyMessage; own: boolean; fresh: boolean }) {
   return (
     <li className={`border-line [&+&]:border-t ${fresh || own ? "lobby-row-in" : ""}`}>
-      <div className={own ? "lobby-sent pl-3" : undefined}>
+      <div className={own ? "lobby-sent -ml-3 pl-3" : undefined}>
         <p className="sr-only">
           <bdi>{m.name}</bdi>, {spoken(m.createdAt)}: <bdi>{m.message}</bdi>
         </p>
@@ -70,14 +70,14 @@ export function LobbyFeed({
 
   return (
     <Frame
-      label={status === "ready" ? `Feed // Latest ${messages.length}` : "Feed"}
+      label={status === "ready" && messages.length > 0 ? `Feed // Latest ${messages.length}` : "Feed"}
       labelRight={<span className="font-mono text-[11px] tracking-[0.08em] text-text-2 uppercase">CH-01 · Public</span>}
       chamfer={12}
-      className="md:min-h-[392px]"
+      className="h-full md:min-h-[392px]"
       innerClassName="!p-4 md:!p-6"
     >
       {status === "loading" ? (
-        <p className="flex min-h-[240px] items-center justify-center font-mono text-xs tracking-[0.08em] text-text-2 uppercase">
+        <p className="hud-grid flex min-h-[240px] flex-1 items-center justify-center font-mono text-xs tracking-[0.08em] text-text-2 uppercase md:min-h-[320px]">
           <span aria-hidden="true" className="mr-2">
             ◌
           </span>
