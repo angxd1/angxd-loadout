@@ -9,6 +9,7 @@ import { rememberMission, type MissionRef } from "@/lib/campaign";
 import { menuIdFor, rememberMenu } from "@/lib/menu";
 import { Disclaimer } from "./Disclaimer";
 import { Emblem } from "./Emblem";
+import { HiddenEmblem } from "./HiddenEmblem";
 import { HudClock } from "./HudClock";
 import { InputCaps } from "./InputCap";
 import { KeyCap } from "./KeyCap";
@@ -161,6 +162,7 @@ export function HudChrome({ name, role, timezone, city, buildLabel, tickerLines,
 
   return (
     <div className="flex min-h-dvh flex-col">
+      <HiddenEmblem />
       <header className="sticky top-0 z-40 border-b border-line bg-bg-0/85 backdrop-blur-[8px]">
         <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-4 px-4 md:h-16 md:px-6 lg:px-8">
           <Link href="/menu" className="flex min-w-0 items-center gap-3">
