@@ -14,7 +14,7 @@ export function DeploymentsReadout() {
   const since = stats.since ? new Date(stats.since) : undefined;
   const sinceLabel = since ? `${MONTHS[since.getUTCMonth()]} ${since.getUTCFullYear()}` : undefined;
   return (
-    <div className="fade-in mt-6 max-w-[440px] lg:mt-3">
+    <div className="fade-in mt-6 max-w-[440px] lg:mt-2">
       {/* ≥1024: one 18px row so the menu still fits 1440×900; phone: row + plain line. */}
       <div className="flex h-[18px] items-baseline gap-2 font-mono text-xs tracking-[0.08em] uppercase">
         <span className="shrink-0 text-text-2">
