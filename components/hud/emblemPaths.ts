@@ -15,3 +15,17 @@ export const EMBLEM = {
   markChevronUpper: "M16 31 L32 17 L48 31",
   markChevronLower: "M16 45 L32 31 L48 45",
 } as const;
+
+/**
+ * OLD CODE, the hidden emblem (M6 brief §3.3.2): the ANGXD frame with the
+ * input sequence drawn inside: ↑↑, ↓↓, then ‹ › flanking two blank keys.
+ */
+export const EMBLEM_OLD_CODE = {
+  up: ["M22 18 L32 11 L42 18", "M22 25 L32 18 L42 25"],
+  down: ["M22 30 L32 37 L42 30", "M22 37 L32 44 L42 37"],
+  sides: ["M18 46 L14 50 L18 54", "M46 46 L50 50 L46 54"],
+  keys: [
+    { x: 24, y: 48 },
+    { x: 36, y: 48 },
+  ],
+} as const;
