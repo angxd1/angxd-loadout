@@ -91,7 +91,7 @@ export function DeployPrompt() {
       <span aria-hidden="true" className="text-line-strong transition-[transform,color] duration-[120ms] group-hover:translate-x-1 group-hover:text-accent group-focus-visible:translate-x-1 group-focus-visible:text-accent">
         ▸
       </span>
-      <span className="blink">
+      <span className="blink-text">
         <span className="pointer-coarse:hidden">Press Enter / Click to deploy</span>
         <span className="hidden pointer-coarse:inline">Tap to deploy</span>
       </span>
