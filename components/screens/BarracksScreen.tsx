@@ -17,7 +17,7 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
 function Photo({ src, alt, sizes, priority, tag, className }: { src: string; alt: string; sizes: string; priority?: boolean; tag?: string; className: string }) {
   return (
     <div className={`chamfer-10 relative overflow-hidden bg-bg-0 ${className}`}>
-      <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className="fade-in object-cover object-[50%_30%]" />
+      <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className={`object-cover object-[50%_30%] ${priority ? "" : "fade-in"}`} />
       <div aria-hidden="true" className="absolute inset-0 bg-bg-0/25" />
       <div aria-hidden="true" className="absolute inset-0 bg-[repeating-linear-gradient(to_bottom,rgb(0_0_0/0.18)_0_1px,transparent_1px_3px)]" />
       <span aria-hidden="true" className="absolute top-1.5 left-1.5 h-2 w-2 border-t-2 border-l-2 border-text-0/70" />

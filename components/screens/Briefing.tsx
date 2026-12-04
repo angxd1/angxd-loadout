@@ -28,7 +28,7 @@ function PhotoOverlay() {
 /** Hero photo: 3:2, overlay + scanlines, caption strip, L-brackets. */
 function HeroPhoto({ photo, priority = false }: { photo: ResolvedPhoto; priority?: boolean }) {
   return (
-    <figure className="fade-in relative">
+    <figure className={`relative ${priority ? "" : "fade-in"}`}>
       <div className="relative aspect-[3/2] overflow-hidden border border-line bg-bg-0">
         <Image src={photo.src} alt={photo.alt} fill priority={priority} sizes="(min-width: 1024px) 560px, 100vw" className="object-cover" />
         <PhotoOverlay />
