@@ -48,7 +48,7 @@ export function PadStatus() {
       <span aria-hidden="true" className="hidden lg:inline">
         Pad 1
       </span>
-      <span aria-hidden="true" className="h-1.5 w-1.5 bg-ok" />
+      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-ok" />
       <span className="sr-only">Controller connected</span>
     </span>
   );
