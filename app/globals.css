@@ -73,6 +73,12 @@ html {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
   }
+  /* Pad focus is programmatic and may not count as :focus-visible (M6 §2.3).
+     Elements that draw their own focus (bar + brackets) keep opting out. */
+  html[data-input="pad"] :focus:not(:focus-visible):not([class*="focus-visible:outline-none"]) {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
 }
 
 /* Status dot: 1Hz blink, solid under reduced motion (§7). */
