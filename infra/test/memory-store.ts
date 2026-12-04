@@ -6,6 +6,7 @@ export class MemoryStore implements Store {
   onceKeys = new Map<string, number>();
   presence = new Map<string, number>();
   statsMap = new Map<string, number>();
+  statsSince?: number;
   lobby: LobbyMessage[] = [];
   fail = false;
 
@@ -36,11 +37,12 @@ export class MemoryStore implements Store {
   async countPresence(since: number) {
     return [...this.presence.values()].filter((t) => t >= since).length;
   }
-  async addStat(name: string) {
+  async addStat(name: string, now: number) {
     this.statsMap.set(name, (this.statsMap.get(name) ?? 0) + 1);
+    if (name === "visits") this.statsSince ??= now;
   }
   async stats() {
-    return Object.fromEntries(this.statsMap);
+    return { counts: Object.fromEntries(this.statsMap), since: this.statsSince };
   }
   async addLobby(msg: LobbyMessage) {
     this.lobby.push(msg);

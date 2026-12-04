@@ -97,7 +97,6 @@ export class LoadoutStack extends Stack {
       ["/presence", HttpMethod.GET],
       ["/presence/heartbeat", HttpMethod.POST],
       ["/stats", HttpMethod.GET],
-      ["/stats/view", HttpMethod.POST],
       ["/lobby", HttpMethod.GET],
       ["/lobby", HttpMethod.POST],
     ];

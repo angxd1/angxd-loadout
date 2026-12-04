@@ -6,7 +6,6 @@ import {
   LIMIT_LOBBY_BURST,
   LIMIT_LOBBY_DAY,
   LIMIT_LOBBY_GLOBAL,
-  LIMIT_VIEW,
   LOBBY_MESSAGE_MAX,
   LOBBY_NAME_MAX,
   LOBBY_PAGE,
@@ -25,7 +24,7 @@ export type Res = { status: number; body: unknown; headers?: Record<string, stri
 export type AppConfig = {
   /** Origins allowed to POST (CORS is also enforced by API Gateway for browsers). */
   allowedOrigins: string[];
-  /** Mission slugs that may be counted by POST /stats/view. */
+  /** Mission slugs whose views may be counted (from content.json at deploy). */
   missions: string[];
   now?: () => number;
 };
@@ -75,29 +74,32 @@ export function createApp(store: Store, config: AppConfig) {
     return store.countPresence(t - PRESENCE_WINDOW_S);
   }
 
+  /**
+   * Heartbeat body: { first?: boolean, path?: string }. The first heartbeat of a
+   * tab session counts a visit ("deployment"); a heartbeat on /campaign/<slug>
+   * counts a mission view. Both are deduped per visitor for 30 minutes on the
+   * server, whatever the client claims.
+   */
   async function heartbeat(visitor: string, body: Record<string, unknown>, t: number): Promise<Res> {
     await limit(LIMIT_HEARTBEAT, visitor, t);
     await store.touchPresence(visitor, t, t + PRESENCE_TTL_S);
-    // A "visit" (deployment) counts once per visitor per 30 minutes, whatever the client says.
-    if (body.visit === true && (await store.once(`visit#${visitor}`, t, t + DEDUPE_WINDOW_S))) {
-      await store.addStat("visits");
+    if (body.first === true && (await store.once(`visit#${visitor}`, t, t + DEDUPE_WINDOW_S))) {
+      await store.addStat("visits", t);
+    }
+    const slug = typeof body.path === "string" ? /^\/campaign\/([a-z0-9-]{1,64})\/?$/.exec(body.path)?.[1] : undefined;
+    if (slug && missions.has(slug) && (await store.once(`view#${slug}#${visitor}`, t, t + DEDUPE_WINDOW_S))) {
+      await store.addStat(`mission#${slug}`, t);
     }
     return json(200, { online: await online(t) });
   }
 
-  async function view(visitor: string, body: Record<string, unknown>, t: number): Promise<Res> {
-    await limit(LIMIT_VIEW, visitor, t);
-    const slug = body.slug;
-    if (typeof slug !== "string" || !missions.has(slug)) return err(400, "invalid", { field: "slug" });
-    if (await store.once(`view#${slug}#${visitor}`, t, t + DEDUPE_WINDOW_S)) await store.addStat(`mission#${slug}`);
-    return json(202, { ok: true });
-  }
-
   async function stats(): Promise<Res> {
-    const raw = await store.stats();
+    const { counts, since } = await store.stats();
     const byMission: Record<string, number> = {};
-    for (const slug of missions) byMission[slug] = raw[`mission#${slug}`] ?? 0;
-    return json(200, { visits: raw.visits ?? 0, missions: byMission }, { "cache-control": "public, max-age=30" });
+    for (const slug of missions) byMission[slug] = counts[`mission#${slug}`] ?? 0;
+    const body: Record<string, unknown> = { visits: counts.visits ?? 0, missions: byMission };
+    if (since !== undefined) body.since = new Date(since * 1000).toISOString();
+    return json(200, body, { "cache-control": "public, max-age=30" });
   }
 
   async function lobbyPost(visitor: string, body: Record<string, unknown>, t: number): Promise<Res> {
@@ -118,8 +120,8 @@ export function createApp(store: Store, config: AppConfig) {
     await limit(LIMIT_LOBBY_DAY, visitor, t);
     await limit(LIMIT_LOBBY_GLOBAL, visitor, t);
 
-    const at = new Date(t * 1000).toISOString();
-    const msg: LobbyMessage = { id: `${at}#${randomBytes(3).toString("hex")}`, name, message, at };
+    const createdAt = new Date(t * 1000).toISOString();
+    const msg: LobbyMessage = { id: `${createdAt}#${randomBytes(3).toString("hex")}`, name, message, createdAt };
     await store.addLobby(msg, t + LOBBY_TTL_S);
     return json(201, { message: msg });
   }
@@ -147,8 +149,6 @@ export function createApp(store: Store, config: AppConfig) {
           return await heartbeat(visitor, body, t);
         case "GET /stats":
           return await stats();
-        case "POST /stats/view":
-          return await view(visitor, body, t);
         case "GET /lobby":
           return json(200, { messages: await store.listLobby(LOBBY_PAGE) });
         case "POST /lobby":

@@ -49,9 +49,9 @@ describe("LoadoutStack", () => {
     t.hasResourceProperties("AWS::SNS::Subscription", { Protocol: "email" });
   });
 
-  it("exposes exactly the six documented routes", () => {
+  it("exposes exactly the five documented routes", () => {
     const routes = Object.values(t.findResources("AWS::ApiGatewayV2::Route")).map((r) => (r as { Properties: { RouteKey: string } }).Properties.RouteKey);
-    assert.deepEqual(routes.sort(), ["GET /lobby", "GET /presence", "GET /stats", "POST /lobby", "POST /presence/heartbeat", "POST /stats/view"]);
+    assert.deepEqual(routes.sort(), ["GET /lobby", "GET /presence", "GET /stats", "POST /lobby", "POST /presence/heartbeat"]);
   });
 
   it("skips alerts (with a warning) when no email is given", () => {

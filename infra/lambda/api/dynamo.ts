@@ -101,33 +101,36 @@ export class DynamoStore implements Store {
     return count;
   }
 
-  async addStat(name: string): Promise<void> {
+  async addStat(name: string, now: number): Promise<void> {
     await this.db.send(
       new UpdateCommand({
         TableName: this.table,
         Key: { pk: "STATS", sk: name },
-        UpdateExpression: "ADD n :one",
-        ExpressionAttributeValues: { ":one": 1 },
+        UpdateExpression: "ADD n :one SET since = if_not_exists(since, :now)",
+        ExpressionAttributeValues: { ":one": 1, ":now": now },
       }),
     );
   }
 
-  async stats(): Promise<Record<string, number>> {
+  async stats(): Promise<{ counts: Record<string, number>; since?: number }> {
     const out = await this.db.send(
       new QueryCommand({ TableName: this.table, KeyConditionExpression: "pk = :pk", ExpressionAttributeValues: { ":pk": "STATS" } }),
     );
-    const result: Record<string, number> = {};
+    const counts: Record<string, number> = {};
+    let since: number | undefined;
     for (const item of out.Items ?? []) {
-      if (typeof item.sk === "string") result[item.sk] = Number(item.n ?? 0);
+      if (typeof item.sk !== "string") continue;
+      counts[item.sk] = Number(item.n ?? 0);
+      if (item.sk === "visits" && typeof item.since === "number") since = item.since;
     }
-    return result;
+    return { counts, since };
   }
 
   async addLobby(msg: LobbyMessage, expiresAt: number): Promise<void> {
     await this.db.send(
       new PutCommand({
         TableName: this.table,
-        Item: { pk: "LOBBY", sk: msg.id, name: msg.name, message: msg.message, at: msg.at, ttl: expiresAt },
+        Item: { pk: "LOBBY", sk: msg.id, name: msg.name, message: msg.message, createdAt: msg.createdAt, ttl: expiresAt },
       }),
     );
   }
@@ -143,8 +146,8 @@ export class DynamoStore implements Store {
       }),
     );
     return (out.Items ?? []).flatMap((i) =>
-      typeof i.sk === "string" && typeof i.name === "string" && typeof i.message === "string" && typeof i.at === "string"
-        ? [{ id: i.sk, name: i.name, message: i.message, at: i.at }]
+      typeof i.sk === "string" && typeof i.name === "string" && typeof i.message === "string" && typeof i.createdAt === "string"
+        ? [{ id: i.sk, name: i.name, message: i.message, createdAt: i.createdAt }]
         : [],
     );
   }

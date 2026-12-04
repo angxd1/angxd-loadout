@@ -42,23 +42,40 @@ describe("presence", () => {
 });
 
 describe("stats", () => {
-  it("counts a visit once per visitor per 30 minutes, whatever the client sends", async () => {
+  const visits = async (call: ReturnType<typeof setup>["call"]) => ((await call({ method: "GET", path: "/stats" })).body as { visits: number }).visits;
+
+  it("counts a visit on a session's first heartbeat, once per visitor per 30 minutes", async () => {
     const { call, post, advance } = setup();
-    await post("/presence/heartbeat", { visit: true });
+    await post("/presence/heartbeat", { first: true });
+    await post("/presence/heartbeat", {});
     advance(60);
-    await post("/presence/heartbeat", { visit: true });
-    assert.equal((await call({ method: "GET", path: "/stats" })).body && ((await call({ method: "GET", path: "/stats" })).body as { visits: number }).visits, 1);
+    await post("/presence/heartbeat", { first: true }); // a second tab, or a lying client
+    assert.equal(await visits(call), 1);
     advance(31 * 60);
-    await post("/presence/heartbeat", { visit: true });
-    assert.equal(((await call({ method: "GET", path: "/stats" })).body as { visits: number }).visits, 2);
+    await post("/presence/heartbeat", { first: true });
+    assert.equal(await visits(call), 2);
   });
 
-  it("only counts known missions, once per visitor per window", async () => {
+  it("reports when counting started", async () => {
+    const { call, post } = setup(1_800_000_000);
+    assert.equal(((await call({ method: "GET", path: "/stats" })).body as { since?: string }).since, undefined);
+    await post("/presence/heartbeat", { first: true });
+    assert.equal(((await call({ method: "GET", path: "/stats" })).body as { since?: string }).since, new Date(1_800_000_000_000).toISOString());
+  });
+
+  it("counts mission views from heartbeat paths: known missions only, once per visitor", async () => {
     const { call, post } = setup();
-    assert.equal((await post("/stats/view", { slug: "dextera" })).status, 202);
-    assert.equal((await post("/stats/view", { slug: "dextera" })).status, 202);
-    assert.equal((await post("/stats/view", { slug: "made-up" })).status, 400);
-    assert.deepEqual((await call({ method: "GET", path: "/stats" })).body, { visits: 0, missions: { dextera: 1, memolens: 0 } });
+    await post("/presence/heartbeat", { path: "/campaign/dextera" });
+    await post("/presence/heartbeat", { path: "/campaign/dextera" });
+    await post("/presence/heartbeat", { path: "/campaign/made-up" });
+    await post("/presence/heartbeat", { path: "/campaign" });
+    await post("/presence/heartbeat", { path: "/campaign/memolens" }, "198.51.100.4");
+    assert.deepEqual((await call({ method: "GET", path: "/stats" })).body, { visits: 0, missions: { dextera: 1, memolens: 1 } });
+  });
+
+  it("has no separate view endpoint", async () => {
+    const { post } = setup();
+    assert.equal((await post("/stats/view", { slug: "dextera" })).status, 404);
   });
 });
 
