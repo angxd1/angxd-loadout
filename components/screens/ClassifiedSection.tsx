@@ -27,13 +27,13 @@ export function ClassifiedSection({ name }: { name: string }) {
   const [status, setStatus] = useState("");
   const tilt = pointer === "fine" && !reduced;
 
-  if (!unlockedAt) {
-    return status ? (
-      <p role="status" className="sr-only">
-        {status}
-      </p>
-    ) : null;
-  }
+  // Always mounted, so "Hidden emblem removed." is announced when it's set.
+  const live = (
+    <p role="status" className="sr-only">
+      {status}
+    </p>
+  );
+  if (!unlockedAt) return live;
 
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
     const el = tiltRef.current;
@@ -58,6 +58,7 @@ export function ClassifiedSection({ name }: { name: string }) {
 
   return (
     <div className="border-t border-line pt-10">
+      {live}
       <BriefSection flavour="Classified" plain="Easter egg" id="classified">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
           <div ref={tiltRef} onPointerMove={onMove} onPointerLeave={onLeave} className={`w-[72px] shrink-0 sm:w-24 ${tilt ? "emblem-tilt" : ""}`}>
