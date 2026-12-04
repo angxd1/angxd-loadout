@@ -600,7 +600,7 @@ test.describe("M4 screens", () => {
     await page.goto("/comms");
     await screenReady(page, "/comms");
     await page.keyboard.press("c");
-    await expect(page.getByRole("status")).toContainText(content.operator.links.email);
+    await expect(page.getByRole("status").filter({ hasText: "Copied" })).toContainText(content.operator.links.email);
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(content.operator.links.email);
   });
 
@@ -609,7 +609,8 @@ test.describe("M4 screens", () => {
     await expect(page.locator(`a[download][href="${RESUME}"]`).first()).toBeAttached();
     await expect(page.locator("object")).toHaveAttribute("data", new RegExp(`^${RESUME}`));
     expect((await request.get(RESUME)).headers()["content-type"]).toContain("application/pdf");
-    await expect(page.getByText(/updated/i)).toHaveCount(0); // not in content yet
+    // Shown only because content has it filled; it must match content verbatim.
+    await expect(page.getByText(content.operator.resumeUpdated).filter({ visible: true }).first()).toBeVisible();
   });
 
   test("options: REDUCED motion applies, persists across reload, and can be undone", async ({ page }) => {
@@ -665,4 +666,40 @@ test("no route scrolls sideways at 390px", async ({ browser }) => {
     expect(width, route).toBeLessThanOrEqual(390);
   }
   await context.close();
+});
+
+test.describe("M5 · API unset (default build)", () => {
+  test.beforeEach(async ({ page }) => {
+    await asReturningVisitor(page);
+  });
+
+  test("HUD shows the designed offline state and makes no cross-origin requests", async ({ page }) => {
+    const external: string[] = [];
+    page.on("request", (req) => {
+      const url = new URL(req.url());
+      if (url.origin !== new URL(page.url() || "http://127.0.0.1").origin && !url.protocol.startsWith("data")) external.push(req.url());
+    });
+    await page.goto("/squads", { waitUntil: "networkidle" });
+    const status = page.locator("footer [data-link]");
+    await expect(status).toHaveAttribute("data-link", "offline");
+    await expect(status).toHaveText(/Offline\s·\sLive count paused/);
+    await expect(status).not.toHaveText(/\d/);
+    await page.waitForTimeout(1500);
+    expect(external.filter((u) => !u.startsWith("http://127.0.0.1"))).toEqual([]);
+  });
+
+  test("COMMS lobby is one offline frame with email and no retry button", async ({ page }) => {
+    await page.goto("/comms");
+    await expect(page.getByText("CH-01 // No signal")).toBeVisible();
+    await expect(page.getByText(/Email still works/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Retry link" })).toHaveCount(0);
+    await expect(page.locator("#lobby-name")).toHaveCount(0);
+  });
+
+  test("menu and campaign show no live numbers", async ({ page }) => {
+    await page.goto("/menu");
+    await expect(page.getByText("Deployments")).toHaveCount(0);
+    await page.goto("/campaign");
+    await expect(page.getByText(/\bviews?\b/i)).toHaveCount(0);
+  });
 });
