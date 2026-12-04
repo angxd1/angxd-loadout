@@ -1,12 +1,30 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore, type PointerEvent } from "react";
+import {
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type PointerEvent,
+} from "react";
 import { BriefSection } from "@/components/hud/BriefSection";
 import { OldCodeEmblem } from "@/components/hud/OldCodeEmblem";
 import { emblemUnlockedAt, forgetEmblem, subscribeEmblem } from "@/lib/egg";
 import { usePointerKind, useReducedMotion } from "@/lib/input/usePointerKind";
 
-const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+const MONTHS = [
+  "JAN",
+  "FEB",
+  "MAR",
+  "APR",
+  "MAY",
+  "JUN",
+  "JUL",
+  "AUG",
+  "SEP",
+  "OCT",
+  "NOV",
+  "DEC",
+];
 
 function foundOn(iso: string): string {
   const d = new Date(iso);
@@ -20,7 +38,11 @@ function foundOn(iso: string): string {
  * the owner's achievements.
  */
 export function ClassifiedSection({ name }: { name: string }) {
-  const unlockedAt = useSyncExternalStore(subscribeEmblem, emblemUnlockedAt, () => null);
+  const unlockedAt = useSyncExternalStore(
+    subscribeEmblem,
+    emblemUnlockedAt,
+    () => null,
+  );
   const pointer = usePointerKind();
   const reduced = useReducedMotion();
   const tiltRef = useRef<HTMLDivElement>(null);
@@ -33,7 +55,7 @@ export function ClassifiedSection({ name }: { name: string }) {
       {status}
     </p>
   );
-  if (!unlockedAt) return live;
+  if (!unlockedAt) return <>{live}</>;
 
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
     const el = tiltRef.current;
@@ -57,31 +79,45 @@ export function ClassifiedSection({ name }: { name: string }) {
   };
 
   return (
-    <div className="border-t border-line pt-10">
+    <>
       {live}
-      <BriefSection flavour="Classified" plain="Easter egg" id="classified">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
-          <div ref={tiltRef} onPointerMove={onMove} onPointerLeave={onLeave} className={`w-[72px] shrink-0 sm:w-24 ${tilt ? "emblem-tilt" : ""}`}>
-            <OldCodeEmblem size={96} className="h-auto w-full" title="Hidden emblem: Old Code" />
-          </div>
-          <div className="min-w-0">
-            <p className="font-display text-[28px] leading-none font-bold tracking-[0.06em] text-text-0 uppercase">Old Code</p>
-            <p className="mt-2 font-mono text-[11px] tracking-[0.08em] text-text-2 uppercase">
-              Found <time dateTime={unlockedAt}>{foundOn(unlockedAt)}</time>
-            </p>
-            <p className="mt-3 max-w-[520px] text-[15px] leading-relaxed text-text-1">
-              You found the hidden emblem. It&apos;s a site easter egg, not one of {name}&apos;s achievements.
-            </p>
-            <button
-              type="button"
-              onClick={forget}
-              className="mt-4 inline-flex h-12 w-full items-center justify-center border border-line-strong px-4 font-mono text-xs font-medium tracking-[0.08em] text-text-1 uppercase transition-colors duration-[120ms] hover:bg-bg-2 hover:text-text-0 sm:h-10 sm:w-auto"
+      <div className="border-t border-line pt-10">
+        <BriefSection flavour="Classified" plain="Easter egg" id="classified">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
+            <div
+              ref={tiltRef}
+              onPointerMove={onMove}
+              onPointerLeave={onLeave}
+              className={`w-[72px] shrink-0 sm:w-24 ${tilt ? "emblem-tilt" : ""}`}
             >
-              Forget emblem
-            </button>
+              <OldCodeEmblem
+                size={96}
+                className="h-auto w-full"
+                title="Hidden emblem: Old Code"
+              />
+            </div>
+            <div className="min-w-0">
+              <p className="font-display text-[28px] leading-none font-bold tracking-[0.06em] text-text-0 uppercase">
+                Old Code
+              </p>
+              <p className="mt-2 font-mono text-[11px] tracking-[0.08em] text-text-2 uppercase">
+                Found <time dateTime={unlockedAt}>{foundOn(unlockedAt)}</time>
+              </p>
+              <p className="mt-3 max-w-[520px] text-[15px] leading-relaxed text-text-1">
+                You found the hidden emblem. It&apos;s a site easter egg, not
+                one of {name}&apos;s achievements.
+              </p>
+              <button
+                type="button"
+                onClick={forget}
+                className="mt-4 inline-flex h-12 w-full items-center justify-center border border-line-strong px-4 font-mono text-xs font-medium tracking-[0.08em] text-text-1 uppercase transition-colors duration-[120ms] hover:bg-bg-2 hover:text-text-0 sm:h-10 sm:w-auto"
+              >
+                Forget emblem
+              </button>
+            </div>
           </div>
-        </div>
-      </BriefSection>
-    </div>
+        </BriefSection>
+      </div>
+    </>
   );
 }
