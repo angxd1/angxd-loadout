@@ -12,7 +12,7 @@ export default defineConfig({
   reporter: [["list"]],
   outputDir: "../test-results",
   projects: [
-    { name: "site", testMatch: /smoke\.spec\.ts/, use: { baseURL: QA_BASE_URL, ...devices["Desktop Chrome"] } },
+    { name: "site", testMatch: /(smoke|m6)\.spec\.ts/, use: { baseURL: QA_BASE_URL, ...devices["Desktop Chrome"] } },
     { name: "live", testMatch: /live\.spec\.ts/, use: { baseURL: QA_LIVE_BASE_URL, ...devices["Desktop Chrome"] } },
   ],
   webServer: [

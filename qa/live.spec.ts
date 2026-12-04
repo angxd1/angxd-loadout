@@ -125,6 +125,18 @@ test.describe("lobby", () => {
     expect(errors).toEqual([]);
   });
 
+  test("typing the hidden-emblem keys in the lobby triggers nothing (M6)", async ({ page }) => {
+    await mockApi(page, { lobby: [] });
+    await page.goto("/comms");
+    await expect(page.getByText("Channel clear")).toBeVisible();
+    const field = page.locator("#lobby-message");
+    await field.click();
+    for (const k of ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"]) await page.keyboard.press(k);
+    await expect(field).toHaveValue("ba");
+    await page.waitForTimeout(200);
+    await expect(page.getByTestId("hud-toast")).toHaveCount(0);
+  });
+
   test("posting a message inserts it at the top with a thanks line", async ({ page }) => {
     await mockApi(page, { lobby: [] });
     await page.goto("/comms");
