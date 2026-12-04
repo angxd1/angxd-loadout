@@ -4,7 +4,7 @@ import { Emblem } from "@/components/hud/Emblem";
 import { Frame } from "@/components/hud/Frame";
 import { RecruiterLink } from "@/components/hud/RecruiterLink";
 import { Stamp } from "@/components/hud/Stamp";
-import { FailHints, FailMenu, FailReadouts } from "./FailMenu";
+import { FailHints, FailMenu, FailReadouts } from "./FailIslands";
 
 /** Original route-break schematic: a route on the HUD grid that breaks into dashes and ends at a blinking ✕. */
 function SignalLost() {
