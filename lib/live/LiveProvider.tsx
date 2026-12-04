@@ -39,7 +39,6 @@ export function LiveProvider({ children }: { children: ReactNode }) {
   const path = useRef(pathname);
   const lastBeat = useRef(0);
   const failures = useRef(0);
-  const inflight = useRef(false);
   const routeDirty = useRef(false);
 
   useEffect(() => {
@@ -49,20 +48,26 @@ export function LiveProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!enabled) return;
+    // Per-run flags: a remount (e.g. React dev double-invoke) starts clean.
     let alive = true;
+    let inflight = false;
+    lastBeat.current = 0;
 
     const beat = async () => {
-      if (inflight.current) return;
-      inflight.current = true;
+      if (inflight) return;
+      inflight = true;
       lastBeat.current = Date.now();
       routeDirty.current = false;
       const first = takeFirstHeartbeat();
       const res = await fetchJson("/presence/heartbeat", { method: "POST", body: { first, path: path.current } }, PresenceSchema);
-      inflight.current = false;
+      inflight = false;
       if (!alive) return;
       if (res.ok) {
         failures.current = 0;
         setLive({ link: "connected", online: res.data.online });
+      } else if (res.status === 429) {
+        // Rate-limited means the server is up: keep the current state, try again on the next beat.
+        if (first) releaseFirstHeartbeat();
       } else {
         if (first) releaseFirstHeartbeat();
         failures.current += 1;
