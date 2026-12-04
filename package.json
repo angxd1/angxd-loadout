@@ -14,7 +14,8 @@
     "qa:build-live": "NEXT_DIST_DIR=.next-live NEXT_PUBLIC_API_URL=https://api.loadout.test next build",
     "qa:shots:live": "tsx qa/shots-live.ts",
     "qa:lh": "tsx qa/lighthouse.ts",
-    "qa:readme-shots": "tsx qa/readme-shots.ts"
+    "qa:readme-shots": "tsx qa/readme-shots.ts",
+    "qa:shots:m6": "tsx qa/shots-m6.ts"
   },
   "dependencies": {
     "motion": "^14.14.0",

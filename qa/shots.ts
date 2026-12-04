@@ -1,7 +1,7 @@
 /**
  * qa:shots — screenshots against a local production build, at 1440×900 and
  * 390×844. Output: qa/screenshots/<milestone>/.
- * Usage: npm run qa:shots [-- m4]   (defaults to $QA_MILESTONE or "m5")
+ * Usage: npm run qa:shots [-- m4]   (defaults to $QA_MILESTONE or "m6")
  */
 import { spawn } from "node:child_process";
 import { join } from "node:path";
@@ -9,7 +9,7 @@ import { chromium, type Browser, type BrowserContext, type Page } from "@playwri
 import { mkdir, writeFile } from "node:fs/promises";
 import { BOOTED_KEY, M4_ROUTES, MISSION_SLUGS, QA_BASE_URL, QA_PORT, VIEWPORTS } from "./routes";
 
-const milestone = process.argv[2] ?? process.env.QA_MILESTONE ?? "m5";
+const milestone = process.argv[2] ?? process.env.QA_MILESTONE ?? "m6";
 const outDir = join(process.cwd(), "qa", "screenshots", milestone);
 
 type Viewport = (typeof VIEWPORTS)[number];
