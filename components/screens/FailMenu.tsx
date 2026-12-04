@@ -154,6 +154,15 @@ export function FailMenu() {
 
 const truncate = (s: string, max = 40) => (s.length > max ? `${s.slice(0, max - 1)}…` : s);
 
+/** Show the path as typed (decoded); it's always rendered as a text node. */
+function readable(path: string): string {
+  try {
+    return decodeURIComponent(path);
+  } catch {
+    return path;
+  }
+}
+
 /** ROUTE / STATUS / MISSIONS ON FILE readouts. ROUTE and MISSIONS are client-only and sit last, so nothing shifts. */
 export function FailReadouts({ missionsOnFile }: { missionsOnFile: number }) {
   const pathname = usePathname();
@@ -172,8 +181,8 @@ export function FailReadouts({ missionsOnFile }: { missionsOnFile: number }) {
         <div className={row}>
           <dt className="shrink-0 text-text-2">Route</dt>
           {leader}
-          <dd className="min-w-0 truncate text-right text-[13px] tracking-normal text-text-0 normal-case" title={pathname}>
-            {truncate(pathname)}
+          <dd className="min-w-0 truncate text-right text-[13px] tracking-normal text-text-0 normal-case" title={readable(pathname)}>
+            {truncate(readable(pathname))}
           </dd>
         </div>
       ) : null}
