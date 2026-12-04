@@ -85,12 +85,11 @@ export function GamepadBridge() {
 
     const handle = (input: PadInput) => {
       setInputMode("pad");
-      const code = codeInput(input);
-      if (feedCode(code)) return;
-
       const { pathname: path, go: goTo, unlock: unlockAudio } = ctx.current;
       const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       const typing = isTextField(active);
+      // Like the keyboard: inputs in a text field never count toward the hidden code.
+      if (feedCode(typing ? "other" : codeInput(input))) return;
 
       switch (input) {
         case "up":
