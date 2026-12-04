@@ -4,13 +4,17 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { useSound } from "@/lib/audio/AudioProvider";
+import { useInputMode } from "@/lib/input/inputMode";
 import { rememberMission, type MissionRef } from "@/lib/campaign";
 import { menuIdFor, rememberMenu } from "@/lib/menu";
 import { Disclaimer } from "./Disclaimer";
 import { Emblem } from "./Emblem";
 import { HudClock } from "./HudClock";
+import { InputCaps } from "./InputCap";
 import { KeyCap } from "./KeyCap";
 import { LinkStatus, LinkStatusPhone, LinkStatusSr } from "./LinkStatus";
+import { PadGlyph } from "./PadGlyph";
+import { PadStatus } from "./PadStatus";
 import { RecruiterLink } from "./RecruiterLink";
 import { useScreenTransition } from "./ScreenTransition";
 import { SoundToggle } from "./SoundToggle";
@@ -136,6 +140,7 @@ export function HudChrome({ name, role, timezone, city, buildLabel, tickerLines,
   const { play } = useSound();
   const transition = useScreenTransition();
   const screen = resolveScreen(pathname, missions);
+  const pad = useInputMode() === "pad";
 
   // Esc back to /menu should land on the item for the screen you were on.
   useEffect(() => {
@@ -185,6 +190,7 @@ export function HudChrome({ name, role, timezone, city, buildLabel, tickerLines,
             ) : null}
             <RecruiterLink compactOnPhone />
             <SoundToggle />
+            <PadStatus />
             <button
               type="button"
               onClick={goBack}
@@ -205,16 +211,13 @@ export function HudChrome({ name, role, timezone, city, buildLabel, tickerLines,
         {pathname === "/menu" ? <Ticker lines={tickerLines} label="Status lines" /> : null}
         <div className="mx-auto grid h-10 max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-4 border-t border-line px-6 font-mono text-[11px] tracking-[0.08em] uppercase lg:px-8">
           <LinkStatus />
-          <span className="flex items-center gap-6 text-text-1">
+          <span key={pad ? "pad" : "keys"} data-hints={pad ? "pad" : "keys"} className="live-fade flex items-center gap-6 text-text-1">
             {screen.hints.map((h) => (
-              <span key={h.label} className="hidden items-center gap-1.5 whitespace-nowrap pointer-fine:flex">
-                {h.keys.map((k) => (
-                  <KeyCap key={k}>{k}</KeyCap>
-                ))}{" "}
-                {h.label}
+              <span key={h.label} className={`items-center gap-1.5 whitespace-nowrap ${pad ? "flex" : "hidden pointer-fine:flex"}`}>
+                <InputCaps keys={h.keys} /> {h.label}
               </span>
             ))}
-            <span className="hidden pointer-coarse:inline">Tap select · ‹ Back</span>
+            {pad ? null : <span className="hidden pointer-coarse:inline">Tap select · ‹ Back</span>}
           </span>
           <span className="flex items-center justify-end gap-2 whitespace-nowrap text-text-2">
             {timezone ? <HudClock timezone={timezone} city={city} /> : null}
@@ -242,7 +245,13 @@ export function HudChrome({ name, role, timezone, city, buildLabel, tickerLines,
           ‹ Back
         </button>
         <span aria-hidden="true" className="font-mono text-[11px] tracking-[0.08em] text-text-2 uppercase">
-          {screen.phone}
+          {pad ? (
+            <span className="inline-flex items-center gap-1.5">
+              <PadGlyph button="south" /> Select · <PadGlyph button="east" /> Back
+            </span>
+          ) : (
+            screen.phone
+          )}
         </span>
         <span className="flex items-center gap-3 px-3">
           <LinkStatusPhone />
