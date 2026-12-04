@@ -139,7 +139,7 @@ export function MainMenu({ entries, name, status }: { entries: MenuEntry[]; name
   return (
     <main id="main" className="mx-auto w-full max-w-[1440px] px-4 pt-6 md:px-6 md:pt-12 lg:px-8">
       <div className="grid gap-6 md:grid-cols-12">
-        <div className="md:col-span-5">
+        <div className="min-w-0 md:col-span-5">
           <Label>{"// "}Main menu</Label>
           <h1 className="sr-only">Main menu — portfolio of {name}</h1>
           <p className="mt-2 max-w-[440px] text-[15px] leading-relaxed text-text-1 lg:text-[17px]">

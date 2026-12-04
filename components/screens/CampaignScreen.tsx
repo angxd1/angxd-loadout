@@ -73,7 +73,7 @@ export function CampaignScreen({ entries, name, complete }: CampaignScreenProps)
   return (
     <main id="main" className="mx-auto w-full max-w-[1440px] px-4 pt-6 md:px-6 md:pt-12 lg:px-8">
       <div className="grid gap-6 md:grid-cols-12">
-        <div className="md:col-span-5">
+        <div className="min-w-0 md:col-span-5">
           <ScreenHeader
             title="Campaign"
             plain="Projects"
