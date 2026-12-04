@@ -148,6 +148,9 @@ test.describe("lobby", () => {
     await expect(page.getByText("Name required")).toBeVisible();
     await expect(page.getByText("Message required")).toBeVisible();
     await expect(page.locator("#lobby-name")).toBeFocused();
+    // Focused + invalid: red border stays, focus shows as a visible amber outline.
+    const style = await page.locator("#lobby-name").evaluate((el) => getComputedStyle(el).outlineStyle);
+    expect(style).not.toBe("none");
     expect(calls.filter((c) => c === "POST /lobby")).toEqual([]);
   });
 

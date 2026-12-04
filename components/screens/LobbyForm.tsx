@@ -25,7 +25,7 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${pad(s % 60, 2)}`;
 const labelClass = "font-mono text-[11px] font-medium tracking-[0.08em] uppercase";
 /** Invalid fields keep the --alert border while focused; focus then shows as an amber outline. */
 const fieldClass =
-  "w-full border border-line bg-bg-0 px-4 text-[15px] text-text-0 placeholder:text-text-2 transition-colors duration-[120ms] focus:border-accent focus:outline-none read-only:opacity-70 aria-invalid:border-alert aria-invalid:focus:border-alert aria-invalid:focus:outline-1 aria-invalid:focus:outline-offset-2 aria-invalid:focus:outline-accent";
+  "w-full border border-line bg-bg-0 px-4 text-[15px] text-text-0 placeholder:text-text-2 transition-colors duration-[120ms] focus:border-accent focus:outline-none read-only:opacity-70 aria-invalid:border-alert aria-invalid:focus:border-alert aria-invalid:focus:outline-1 aria-invalid:focus:outline-solid aria-invalid:focus:outline-offset-2 aria-invalid:focus:outline-accent";
 
 function FieldError({ id, text }: { id: string; text?: string }) {
   if (!text) return null;
