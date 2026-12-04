@@ -20,12 +20,19 @@ function unleet(text: string): string {
   });
 }
 
+const squash = (w: string) => w.replace(/(.)\1+/g, "$1");
+const SQUASHED_SUBSTRINGS = SUBSTRINGS.map(squash);
+/** Real words that contain a squashed slur stem (e.g. the country names). Never blocked. */
+const ALLOW = new Set(["niger", "nigeria", "nigerian", "nigerians", "nigerien", "nigeriens"]);
+
 function profaneIn(norm: string): boolean {
   const words = norm.split(/[^a-z]+/).filter(Boolean);
-  if (words.some((w) => WORDS.has(w) || WORDS.has(w.replace(/(.)\1+/g, "$1")))) return true;
-  // Letters only, repeated letters collapsed: catches "f u c k", "fuuuck", "f.u.c.k".
-  const squashed = norm.replace(/[^a-z]/g, "").replace(/(.)\1+/g, "$1");
-  if (SUBSTRINGS.some((s) => squashed.includes(s.replace(/(.)\1+/g, "$1")))) return true;
+  if (words.some((w) => WORDS.has(w) || WORDS.has(squash(w)))) return true;
+  // Slur stems inside a single word ("fuuuckers"), checked per word so they
+  // never match across word boundaries ("mini game", "Sunni gang").
+  const inWord = (w: string) =>
+    !ALLOW.has(w) && (SUBSTRINGS.some((s) => w.includes(s)) || SQUASHED_SUBSTRINGS.some((s) => squash(w).includes(s)));
+  if (words.some(inWord)) return true;
   // Single letters spelled out with separators ("s h i t") → join each run.
   const spaced = norm.match(/\b(?:[a-z][^a-z]{1,2}){2,}[a-z]\b/g) ?? [];
   return spaced.some((run) => WORDS.has(run.replace(/[^a-z]/g, "")));
@@ -33,8 +40,8 @@ function profaneIn(norm: string): boolean {
 
 /**
  * True when the text contains a blocked word. Whole words are checked as typed
- * ("s.h.i.t" and "sh it" included via the squashed pass); the short list of
- * slurs is also checked as substrings of the squashed text.
+ * and with stretched letters collapsed; a short list of slur stems is also
+ * checked inside each word; spelled-out letters ("s h i t") are joined.
  */
 export function isProfane(text: string): boolean {
   const b = base(text);
@@ -48,11 +55,14 @@ export function hasLink(text: string): boolean {
   return LINK.test(text);
 }
 
-/** Remove control/invisible characters and collapse whitespace. */
+/**
+ * Remove control/invisible characters and collapse whitespace. Zero-width
+ * joiner / non-joiner stay: emoji sequences and Persian/Indic text need them.
+ */
 export function clean(text: string): string {
   return text
     .normalize("NFC")
-    .replace(/[\p{Cc}\p{Cf}\u2028\u2029]/gu, " ")
+    .replace(/(?![\u200c\u200d])[\p{Cc}\p{Cf}\u2028\u2029]/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
 }

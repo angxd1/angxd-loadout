@@ -98,6 +98,16 @@ describe("lobby", () => {
     assert.deepEqual((await post("/lobby", { name: "<script>", message: "hi" })).body, { error: "invalid", field: "name" });
   });
 
+  it("accepts names in any script, dashes and emoji; refuses markup and stacked marks", async () => {
+    const { post, advance } = setup();
+    for (const name of ["ਅੰਗਦ ਸਿੰਘ", "देवनागरी", "தமிழ்", "Jean–Luc", "O’Brien", "Ada 👩‍💻"]) {
+      assert.equal((await post("/lobby", { name, message: "hi" }, `198.51.100.${name.length}`)).status, 201, name);
+      advance(1);
+    }
+    assert.deepEqual((await post("/lobby", { name: "a/b", message: "hi" })).body, { error: "invalid", field: "name" });
+    assert.deepEqual((await post("/lobby", { name: "z\u0301\u0302\u0303\u0304\u0305", message: "hi" })).body, { error: "invalid", field: "name" });
+  });
+
   it("rejects profanity and links", async () => {
     const { post, store } = setup();
     assert.deepEqual((await post("/lobby", { name: "Ada", message: "this is sh1t" })).body, { error: "rejected", reason: "language" });

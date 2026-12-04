@@ -33,6 +33,15 @@ const json = (status: number, body: unknown, headers?: Record<string, string>): 
 const err = (status: number, error: string, extra: Record<string, unknown> = {}, headers?: Record<string, string>) =>
   json(status, { error, ...extra }, headers);
 
+/**
+ * Names: letters in any script (with their combining marks, so Gurmukhi,
+ * Devanagari, Tamil… work), digits, spaces, . _ ' and any dash, plus emoji.
+ * No angle brackets, slashes or other markup characters.
+ */
+const NAME_OK = /^[\p{L}\p{M}\p{N}\p{Pd} _.'’\p{Extended_Pictographic}\u200c\u200d\ufe0f]+$/u;
+/** More than 3 marks in a row is "zalgo" stacking, not a real name. */
+const STACKED_MARKS = /\p{M}{4,}/u;
+
 class Limited extends Error {
   constructor(readonly retryAfter: number) {
     super("rate_limited");
@@ -108,7 +117,7 @@ export function createApp(store: Store, config: AppConfig) {
 
     const name = typeof body.name === "string" ? clean(body.name) : "";
     const message = typeof body.message === "string" ? clean(body.message) : "";
-    if (name.length < 1 || [...name].length > LOBBY_NAME_MAX || !/^[\p{L}\p{N} _.'-]+$/u.test(name)) {
+    if (name.length < 1 || [...name].length > LOBBY_NAME_MAX || !NAME_OK.test(name) || STACKED_MARKS.test(name)) {
       return err(400, "invalid", { field: "name" });
     }
     if (message.length < 1 || [...message].length > LOBBY_MESSAGE_MAX) return err(400, "invalid", { field: "message" });

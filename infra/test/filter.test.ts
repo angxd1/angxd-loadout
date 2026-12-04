@@ -15,7 +15,7 @@ describe("isProfane", () => {
   });
 
   it("does not flag ordinary words (Scunthorpe problem)", () => {
-    for (const s of ["Scunthorpe", "class assessment", "cocktail", "Dickens", "summa cum laude", "grape", "therapist", "pass the assignment", "Shitake"]) {
+    for (const s of ["Hello from Nigeria", "Greetings from Niger", "Loved the mini game", "Sunni gang", "proof, uck", "Scunthorpe", "class assessment", "cocktail", "Dickens", "summa cum laude", "grape", "therapist", "pass the assignment", "Shitake"]) {
       assert.equal(isProfane(s), false, s);
     }
   });
