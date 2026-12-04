@@ -4,7 +4,7 @@ A portfolio you boot into like a 2010s shooter menu, with a plain recruiter mode
 
 **[Live site](https://angad-portfolio1.vercel.app)** · **[Recruiter mode](https://angad-portfolio1.vercel.app/recruiter)** · **[Resume (PDF)](https://angad-portfolio1.vercel.app/Angad_Singh_Resume.pdf)**
 
-![The main menu: CAMPAIGN, SQUADS, LOADOUT, BARRACKS, COMMS and INTEL down the left, a framed preview of the selected item on the right.](docs/screenshots/menu-desktop.jpg)
+![The main menu: CAMPAIGN, SQUADS, LOADOUT, BARRACKS, COMMS, INTEL and OPTIONS down the left, a framed preview of the selected item on the right.](docs/screenshots/menu-desktop.jpg)
 
 ## What it is
 
