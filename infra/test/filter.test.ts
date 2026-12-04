@@ -9,6 +9,10 @@ describe("isProfane", () => {
     }
   });
 
+  it("sees through invisible joiners", () => {
+    for (const s of ["f\u200duck", "sh\u200cit", "n\u200digger"]) assert.equal(isProfane(s), true, JSON.stringify(s));
+  });
+
   it("does not turn punctuation into letters", () => {
     assert.equal(isProfane("hi!"), false);
     assert.equal(isProfane("great work!!! 10/10"), false);
@@ -24,6 +28,9 @@ describe("isProfane", () => {
 describe("hasLink", () => {
   it("flags URL-shaped text", () => {
     for (const s of ["http://x", "https://a.b", "www.site", "go to spam.com now", "bit.ly/abc"]) assert.equal(hasLink(s), true, s);
+  });
+  it("sees through invisible joiners in links", () => {
+    for (const s of ["bit\u200d.ly/x", "www\u200d.spam"]) assert.equal(hasLink(s), true, JSON.stringify(s));
   });
   it("lets ordinary sentences through", () => {
     for (const s of ["great work.", "node.js is fine", "see you soon", "v2.0 shipped"]) assert.equal(hasLink(s), false, s);

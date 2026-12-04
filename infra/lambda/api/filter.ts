@@ -44,25 +44,43 @@ function profaneIn(norm: string): boolean {
  * checked inside each word; spelled-out letters ("s h i t") are joined.
  */
 export function isProfane(text: string): boolean {
-  const b = base(text);
-  return profaneIn(b) || profaneIn(unleet(b));
+  // Also check with invisible format characters removed: "f\u200duck" must not slip through.
+  return [text, stripInvisible(text)].some((t) => {
+    const b = base(t);
+    return profaneIn(b) || profaneIn(unleet(b));
+  });
+}
+
+/** Remove format characters (ZWJ, ZWNJ, …) and variation selectors entirely. */
+function stripInvisible(text: string): string {
+  return text.replace(/[\p{Cf}\ufe00-\ufe0f]/gu, "");
 }
 
 const LINK = /(https?:\/\/|www\.|\b[a-z0-9-]{2,}\.(com|net|org|io|ru|xyz|top|info|biz|link|click|app|dev|co|me|gg|ly)\b)/i;
 
 /** Lobby is for words, not links: anything URL-shaped is refused (stops spam). */
 export function hasLink(text: string): boolean {
-  return LINK.test(text);
+  return LINK.test(text) || LINK.test(stripInvisible(text));
 }
 
+const PICTO = /[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\ufe0f]/u;
+const NON_LATIN_LETTER = /(?![a-zA-Z])[\p{L}\p{M}]/u;
+
 /**
- * Remove control/invisible characters and collapse whitespace. Zero-width
- * joiner / non-joiner stay: emoji sequences and Persian/Indic text need them.
+ * Remove control/invisible characters and collapse whitespace. A zero-width
+ * joiner survives only between emoji (👩‍💻); a zero-width non-joiner only
+ * between two non-Latin letters (Persian, Indic). Anywhere else they are
+ * removed, so they can't hide a word from the filters.
  */
 export function clean(text: string): string {
-  return text
-    .normalize("NFC")
-    .replace(/(?![\u200c\u200d])[\p{Cc}\p{Cf}\u2028\u2029]/gu, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  const chars = [...text.normalize("NFC")];
+  const kept = chars.map((c, i) => {
+    const prev = chars[i - 1] ?? "";
+    const next = chars[i + 1] ?? "";
+    if (c === "\u200d") return PICTO.test(prev) && PICTO.test(next) ? c : "";
+    if (c === "\u200c") return NON_LATIN_LETTER.test(prev) && NON_LATIN_LETTER.test(next) ? c : "";
+    if (c === "\ufe0f") return c;
+    return /[\p{Cc}\p{Cf}\u2028\u2029]/u.test(c) ? " " : c;
+  });
+  return kept.join("").replace(/\s+/g, " ").trim();
 }

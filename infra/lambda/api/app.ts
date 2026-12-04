@@ -38,7 +38,7 @@ const err = (status: number, error: string, extra: Record<string, unknown> = {},
  * Devanagari, Tamil… work), digits, spaces, . _ ' and any dash, plus emoji.
  * No angle brackets, slashes or other markup characters.
  */
-const NAME_OK = /^[\p{L}\p{M}\p{N}\p{Pd} _.'’\p{Extended_Pictographic}\u200c\u200d\ufe0f]+$/u;
+const NAME_OK = /^[\p{L}\p{M}\p{N}\p{Pd} _.'’\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\u200c\u200d\ufe0f]+$/u;
 /** More than 3 marks in a row is "zalgo" stacking, not a real name. */
 const STACKED_MARKS = /\p{M}{4,}/u;
 

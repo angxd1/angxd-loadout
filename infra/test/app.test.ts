@@ -100,12 +100,22 @@ describe("lobby", () => {
 
   it("accepts names in any script, dashes and emoji; refuses markup and stacked marks", async () => {
     const { post, advance } = setup();
-    for (const name of ["ਅੰਗਦ ਸਿੰਘ", "देवनागरी", "தமிழ்", "Jean–Luc", "O’Brien", "Ada 👩‍💻"]) {
-      assert.equal((await post("/lobby", { name, message: "hi" }, `198.51.100.${name.length}`)).status, 201, name);
+    const names = ["ਅੰਗਦ ਸਿੰਘ", "देवनागरी", "தமிழ்", "Jean–Luc", "O’Brien", "Ada 👩‍💻", "👍🏽 Sam", "🇨🇦 Sam"];
+    for (const [i, name] of names.entries()) {
+      assert.equal((await post("/lobby", { name, message: "hi" }, `198.51.100.${i + 10}`)).status, 201, name);
       advance(1);
     }
     assert.deepEqual((await post("/lobby", { name: "a/b", message: "hi" })).body, { error: "invalid", field: "name" });
     assert.deepEqual((await post("/lobby", { name: "z\u0301\u0302\u0303\u0304\u0305", message: "hi" })).body, { error: "invalid", field: "name" });
+  });
+
+  it("rejects profanity and links hidden with invisible joiners", async () => {
+    const { post, advance } = setup();
+    for (const [message, reason] of [["f\u200duck", "language"], ["sh\u200cit", "language"], ["n\u200digger", "language"], ["bit\u200d.ly/x", "links"], ["www\u200d.spam", "links"]] as const) {
+      assert.deepEqual((await post("/lobby", { name: "Ada", message })).body, { error: "rejected", reason }, JSON.stringify(message));
+      advance(1);
+    }
+    assert.equal((await post("/lobby", { name: "f\u200duck", message: "hi" })).status, 400);
   });
 
   it("rejects profanity and links", async () => {
