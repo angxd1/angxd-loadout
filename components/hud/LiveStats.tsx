@@ -1,7 +1,6 @@
 "use client";
 
 import { groupNumber, useStats } from "@/lib/live/useStats";
-import { Readout } from "./Readout";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -13,11 +12,20 @@ export function DeploymentsReadout() {
   const stats = useStats();
   if (!stats) return null;
   const since = stats.since ? new Date(stats.since) : undefined;
+  const sinceLabel = since ? `${MONTHS[since.getUTCMonth()]} ${since.getUTCFullYear()}` : undefined;
   return (
-    <div className="fade-in mt-6 max-w-[440px]">
-      <Readout rows={[{ key: "Deployments", value: groupNumber(stats.visits), tone: "data" }]} className="[&_dd]:text-[13px]" />
-      <p className="mt-1.5 text-[13px] text-text-2">
-        {since ? `Site visits since ${MONTHS[since.getUTCMonth()]} ${since.getUTCFullYear()}.` : "Site visits, counted by the live API."}
+    <div className="fade-in mt-6 max-w-[440px] lg:mt-3">
+      {/* ≥1024: one 18px row so the menu still fits 1440×900; phone: row + plain line. */}
+      <div className="flex h-[18px] items-baseline gap-2 font-mono text-xs tracking-[0.08em] uppercase">
+        <span className="shrink-0 text-text-2">
+          Deployments<span className="hidden lg:inline">{" // "}Site visits</span>
+        </span>
+        <span aria-hidden="true" className="min-w-4 flex-1 translate-y-[-3px] border-b border-dotted border-line-strong" />
+        <span className="text-[13px] text-data tabular-nums">{groupNumber(stats.visits)}</span>
+        {sinceLabel ? <span className="hidden shrink-0 text-text-2 lg:inline">Since {sinceLabel}</span> : null}
+      </div>
+      <p className="mt-1.5 text-[13px] text-text-2 lg:hidden">
+        {sinceLabel ? `Site visits since ${sinceLabel}.` : "Site visits, counted by the live API."}
       </p>
     </div>
   );
