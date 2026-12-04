@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, type MouseEvent, type ReactNode } from "react";
 import { useScreenTransition } from "@/components/hud/ScreenTransition";
+import { PadGlyph } from "@/components/hud/PadGlyph";
 import { useSound } from "@/lib/audio/AudioProvider";
+import { useInputMode } from "@/lib/input/inputMode";
 
 const MENU = "/menu";
 
@@ -78,6 +80,7 @@ export function DeployZone({ children }: { children: ReactNode }) {
 /** PRESS ENTER / CLICK TO DEPLOY (TAP TO DEPLOY on touch). A real link, so it works without JS. */
 export function DeployPrompt() {
   const deploy = useDeploy();
+  const pad = useInputMode() === "pad";
   return (
     <Link
       href={MENU}
@@ -91,10 +94,18 @@ export function DeployPrompt() {
       <span aria-hidden="true" className="text-line-strong transition-[transform,color] duration-[120ms] group-hover:translate-x-1 group-hover:text-accent group-focus-visible:translate-x-1 group-focus-visible:text-accent">
         ▸
       </span>
-      <span className="blink-text">
-        <span className="pointer-coarse:hidden">Press Enter / Click to deploy</span>
-        <span className="hidden pointer-coarse:inline">Tap to deploy</span>
-      </span>
+      {pad ? (
+        <span className="inline-flex items-center gap-2">
+          <span className="blink-text">Press</span>
+          <PadGlyph button="south" />
+          <span className="blink-text">to deploy</span>
+        </span>
+      ) : (
+        <span className="blink-text">
+          <span className="pointer-coarse:hidden">Press Enter / Click to deploy</span>
+          <span className="hidden pointer-coarse:inline">Tap to deploy</span>
+        </span>
+      )}
       <span aria-hidden="true" className="text-line-strong transition-[transform,color] duration-[120ms] group-hover:-translate-x-1 group-hover:text-accent group-focus-visible:-translate-x-1 group-focus-visible:text-accent">
         ◂
       </span>

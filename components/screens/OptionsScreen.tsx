@@ -4,7 +4,8 @@ import { useCallback, useSyncExternalStore, type KeyboardEvent, type ReactNode }
 import { BriefSection } from "@/components/hud/BriefSection";
 import { Brackets } from "@/components/hud/Brackets";
 import { Frame } from "@/components/hud/Frame";
-import { KeyCap } from "@/components/hud/KeyCap";
+import { InputCaps } from "@/components/hud/InputCap";
+import { useInputMode } from "@/lib/input/inputMode";
 import { ScreenHeader } from "@/components/hud/ScreenHeader";
 import { Segmented } from "@/components/hud/Segmented";
 import { useSound } from "@/lib/audio/AudioProvider";
@@ -14,6 +15,15 @@ import { useGo } from "@/lib/input/useScreenNav";
 import { ambientOn, motionChoiceReduced, setAmbient, setMotionReduced, subscribeSettings, systemReducedMotion } from "@/lib/settings";
 import { STORAGE_KEYS, safeRemove } from "@/lib/storage";
 import { requestBootReplay } from "./BootOverlay";
+
+/** OPTIONS key reference; the pad adds PREV / NEXT CONTROL (M6 brief §3.1.5). */
+const CONTROL_ROWS: { keys: string[]; label: string }[] = [
+  { keys: ["↑", "↓"], label: "Navigate" },
+  { keys: ["Enter"], label: "Select" },
+  { keys: ["←", "→"], label: "Change setting" },
+  { keys: ["Esc"], label: "Back" },
+  { keys: ["Tab"], label: "Prev / next control" },
+];
 
 type RowId = "sound" | "ambient" | "motion" | "boot" | "recruiter";
 
@@ -76,6 +86,7 @@ function TestCues({ enabled, play }: { enabled: boolean; play: (cue: (typeof CUE
 export function OptionsScreen({ name }: { name: string }) {
   const { supported, enabled, setEnabled, play } = useSound();
   const { ambient, motionChoice, systemReduce } = useSettings();
+  const pad = useInputMode() === "pad";
   const { go } = useGo();
 
   const replayBoot = useCallback(() => {
@@ -281,22 +292,15 @@ export function OptionsScreen({ name }: { name: string }) {
                   </div>
                 ) : null}
               </div>
-              <div className="mt-10 hidden pointer-fine:block">
-                <BriefSection flavour="Controls" plain="Keyboard" id="controls">
+              <div className={`mt-10 ${pad ? "block" : "hidden pointer-fine:block"}`}>
+                <BriefSection flavour="Controls" plain={pad ? "Controller" : "Keyboard"} id="controls">
                   <dl className="grid grid-cols-2 gap-3 font-mono text-[11px] tracking-[0.08em] text-text-1 uppercase">
-                    {[
-                      [["↑", "↓"], "Navigate"],
-                      [["Enter"], "Select"],
-                      [["←", "→"], "Change setting"],
-                      [["Esc"], "Back"],
-                    ].map(([keys, label]) => (
-                      <div key={label as string} className="flex items-center gap-2">
+                    {CONTROL_ROWS.filter((r) => pad || r.keys[0] !== "Tab").map((row) => (
+                      <div key={row.label} className="flex items-center gap-2">
                         <dt className="flex gap-1">
-                          {(keys as string[]).map((k) => (
-                            <KeyCap key={k}>{k}</KeyCap>
-                          ))}
+                          <InputCaps keys={row.keys} />
                         </dt>
-                        <dd>{label as string}</dd>
+                        <dd>{row.label}</dd>
                       </div>
                     ))}
                   </dl>
