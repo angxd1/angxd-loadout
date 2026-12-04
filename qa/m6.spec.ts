@@ -144,7 +144,9 @@ test.describe("404 · MISSION FAILED", () => {
 
   test("is not indexed", async ({ page }) => {
     await page.goto("/nope");
-    await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(1);
+    const robots = await page.locator('meta[name="robots"]').evaluateAll((els) => els.map((e) => e.getAttribute("content") ?? ""));
+    expect(robots.length).toBeGreaterThan(0);
+    for (const content of robots) expect(content).toMatch(/noindex/);
   });
 });
 
@@ -330,7 +332,7 @@ for (const path of ["/menu", "/campaign"]) {
     expect(n).toBeGreaterThan(1);
     for (let i = 0; i < n; i++) {
       const header = headers.nth(i);
-      if ((await header.getAttribute("aria-expanded")) !== "true") await header.click();
+      if ((await header.getAttribute("aria-expanded")) !== "true") await header.tap();
       await expect(header).toHaveAttribute("aria-expanded", "true");
       const width = await page.evaluate(() => document.documentElement.scrollWidth);
       expect(width, `item ${i + 1}`).toBeLessThanOrEqual(390);
