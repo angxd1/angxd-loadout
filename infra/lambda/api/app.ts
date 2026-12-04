@@ -1,0 +1,165 @@
+import { createHash, randomBytes } from "node:crypto";
+import {
+  DEDUPE_WINDOW_S,
+  LIMIT_ALL,
+  LIMIT_HEARTBEAT,
+  LIMIT_LOBBY_BURST,
+  LIMIT_LOBBY_DAY,
+  LIMIT_LOBBY_GLOBAL,
+  LIMIT_VIEW,
+  LOBBY_MESSAGE_MAX,
+  LOBBY_NAME_MAX,
+  LOBBY_PAGE,
+  LOBBY_TTL_S,
+  MAX_BODY_BYTES,
+  PRESENCE_TTL_S,
+  PRESENCE_WINDOW_S,
+  type Limit,
+} from "./config.js";
+import { clean, hasLink, isProfane } from "./filter.js";
+import type { LobbyMessage, Store } from "./store.js";
+
+export type Req = { method: string; path: string; ip: string; origin?: string; body?: string };
+export type Res = { status: number; body: unknown; headers?: Record<string, string> };
+
+export type AppConfig = {
+  /** Origins allowed to POST (CORS is also enforced by API Gateway for browsers). */
+  allowedOrigins: string[];
+  /** Mission slugs that may be counted by POST /stats/view. */
+  missions: string[];
+  now?: () => number;
+};
+
+const json = (status: number, body: unknown, headers?: Record<string, string>): Res => ({ status, body, headers });
+const err = (status: number, error: string, extra: Record<string, unknown> = {}, headers?: Record<string, string>) =>
+  json(status, { error, ...extra }, headers);
+
+class Limited extends Error {
+  constructor(readonly retryAfter: number) {
+    super("rate_limited");
+  }
+}
+
+/** Parse a small JSON object body. Undefined when it isn't one. */
+function parseBody(body: string | undefined): Record<string, unknown> | undefined {
+  if (!body) return {};
+  try {
+    const v: unknown = JSON.parse(body);
+    return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function createApp(store: Store, config: AppConfig) {
+  const now = config.now ?? (() => Math.floor(Date.now() / 1000));
+  const missions = new Set(config.missions);
+  const origins = new Set(config.allowedOrigins);
+
+  /** Salted, truncated hash of the caller's IP. The raw IP is never stored. */
+  async function visitorId(ip: string): Promise<string> {
+    const salt = await store.salt();
+    return createHash("sha256").update(`${salt}:${ip}`).digest("hex").slice(0, 20);
+  }
+
+  /** Fixed-window counter in DynamoDB. Throws Limited when over the limit. */
+  async function limit(l: Limit, visitor: string, t: number): Promise<void> {
+    const start = t - (t % l.windowS);
+    const end = start + l.windowS;
+    const key = `${l.bucket}#${l.perVisitor ? visitor : "*"}#${start}`;
+    const n = await store.bump(key, end + 60);
+    if (n > l.limit) throw new Limited(Math.max(1, end - t));
+  }
+
+  async function online(t: number) {
+    return store.countPresence(t - PRESENCE_WINDOW_S);
+  }
+
+  async function heartbeat(visitor: string, body: Record<string, unknown>, t: number): Promise<Res> {
+    await limit(LIMIT_HEARTBEAT, visitor, t);
+    await store.touchPresence(visitor, t, t + PRESENCE_TTL_S);
+    // A "visit" (deployment) counts once per visitor per 30 minutes, whatever the client says.
+    if (body.visit === true && (await store.once(`visit#${visitor}`, t, t + DEDUPE_WINDOW_S))) {
+      await store.addStat("visits");
+    }
+    return json(200, { online: await online(t) });
+  }
+
+  async function view(visitor: string, body: Record<string, unknown>, t: number): Promise<Res> {
+    await limit(LIMIT_VIEW, visitor, t);
+    const slug = body.slug;
+    if (typeof slug !== "string" || !missions.has(slug)) return err(400, "invalid", { field: "slug" });
+    if (await store.once(`view#${slug}#${visitor}`, t, t + DEDUPE_WINDOW_S)) await store.addStat(`mission#${slug}`);
+    return json(202, { ok: true });
+  }
+
+  async function stats(): Promise<Res> {
+    const raw = await store.stats();
+    const byMission: Record<string, number> = {};
+    for (const slug of missions) byMission[slug] = raw[`mission#${slug}`] ?? 0;
+    return json(200, { visits: raw.visits ?? 0, missions: byMission }, { "cache-control": "public, max-age=30" });
+  }
+
+  async function lobbyPost(visitor: string, body: Record<string, unknown>, t: number): Promise<Res> {
+    // Honeypot: a hidden field humans never fill. Bots get a fake success.
+    if (typeof body.website === "string" && body.website.length > 0) return json(201, { ok: true });
+
+    const name = typeof body.name === "string" ? clean(body.name) : "";
+    const message = typeof body.message === "string" ? clean(body.message) : "";
+    if (name.length < 1 || [...name].length > LOBBY_NAME_MAX || !/^[\p{L}\p{N} _.'-]+$/u.test(name)) {
+      return err(400, "invalid", { field: "name" });
+    }
+    if (message.length < 1 || [...message].length > LOBBY_MESSAGE_MAX) return err(400, "invalid", { field: "message" });
+    if (hasLink(name) || hasLink(message)) return err(400, "rejected", { reason: "links" });
+    if (isProfane(name) || isProfane(message)) return err(400, "rejected", { reason: "language" });
+
+    // Count only well-formed posts, so a typo doesn't burn the visitor's quota.
+    await limit(LIMIT_LOBBY_BURST, visitor, t);
+    await limit(LIMIT_LOBBY_DAY, visitor, t);
+    await limit(LIMIT_LOBBY_GLOBAL, visitor, t);
+
+    const at = new Date(t * 1000).toISOString();
+    const msg: LobbyMessage = { id: `${at}#${randomBytes(3).toString("hex")}`, name, message, at };
+    await store.addLobby(msg, t + LOBBY_TTL_S);
+    return json(201, { message: msg });
+  }
+
+  return async function handle(req: Req): Promise<Res> {
+    const t = now();
+    const route = `${req.method.toUpperCase()} ${req.path.replace(/\/+$/, "") || "/"}`;
+    const post = req.method.toUpperCase() === "POST";
+
+    if (post) {
+      // Browsers always send Origin on cross-site POSTs; anything else isn't the site.
+      if (!req.origin || !origins.has(req.origin)) return err(403, "forbidden");
+      if (Buffer.byteLength(req.body ?? "", "utf8") > MAX_BODY_BYTES) return err(413, "too_large");
+    }
+    const body = post ? parseBody(req.body) : {};
+    if (!body) return err(400, "invalid", { field: "body" });
+
+    try {
+      const visitor = await visitorId(req.ip);
+      await limit(LIMIT_ALL, visitor, t);
+      switch (route) {
+        case "GET /presence":
+          return json(200, { online: await online(t) });
+        case "POST /presence/heartbeat":
+          return await heartbeat(visitor, body, t);
+        case "GET /stats":
+          return await stats();
+        case "POST /stats/view":
+          return await view(visitor, body, t);
+        case "GET /lobby":
+          return json(200, { messages: await store.listLobby(LOBBY_PAGE) });
+        case "POST /lobby":
+          return await lobbyPost(visitor, body, t);
+        default:
+          return err(404, "not_found");
+      }
+    } catch (e) {
+      if (e instanceof Limited) return err(429, "rate_limited", { retryAfter: e.retryAfter }, { "retry-after": String(e.retryAfter) });
+      console.error(JSON.stringify({ msg: "handler_error", route, error: e instanceof Error ? e.message : String(e) }));
+      return err(503, "unavailable");
+    }
+  };
+}
