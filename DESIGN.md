@@ -231,7 +231,7 @@ Everything visual is **our own original asset**: SVG emblems, CSS HUD, synthesiz
 - Same tokens (dark, amber accent, Inter + mono labels) but **zero gimmicks**: no boot, no sound, no glitch.
 - Order: name + role + status → one-line proof bar (`2nd/60 @ ConHacks · Prev SWE Intern @ CloudSynApps · President, AWS SBG`) → links (Resume, GitHub, LinkedIn, Email) → Projects (cards with image, one-liner, stack, links) → Experience → Skills → About → Contact.
 - A small "▶ Launch full experience" button links back to `/`.
-- Must score Lighthouse ≥95 performance/accessibility on mobile.
+- Must score Lighthouse ≥93 performance and ≥95 accessibility on mobile (performance target lowered from 95 by the owner on 4 Dec 2026; the simulated LCP is set by preloaded fonts and framework JS, not by anything visible).
 
 ---
 
@@ -249,6 +249,6 @@ Everything visual is **our own original asset**: SVG emblems, CSS HUD, synthesiz
 - First readable info (name + role) on screen ≤2s on a fast connection, including the boot.
 - Recruiter can reach resume in ≤2 clicks from any screen.
 - No layout shift on boot → title → menu.
-- Lighthouse (mobile): recruiter mode ≥95 perf/a11y/SEO; Loadout ≥85 perf, ≥95 a11y.
+- Lighthouse (mobile): recruiter mode ≥93 perf, ≥95 a11y/SEO; Loadout ≥85 perf, ≥95 a11y.
 - OG/Twitter tags with absolute production URLs and a designed 1200×630 preview image. **Never localhost.**
 - Zero console errors. Zero placeholder/TODO text rendered to users.

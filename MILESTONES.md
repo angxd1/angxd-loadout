@@ -26,7 +26,7 @@ Accept when
 - Name, role, status and proof bar visible above the fold at 390 and 1440.
 - Resume, GitHub, LinkedIn and email reachable in 1 click.
 - No rendered "TODO", no empty image boxes, no empty sections. Page looks finished.
-- Lighthouse mobile ≥95 performance/accessibility/SEO.
+- Lighthouse mobile ≥93 performance, ≥95 accessibility/SEO (performance target lowered from 95 by the owner, 4 Dec 2026).
 - OG tags use `https://angad-portfolio1.vercel.app` (no localhost).
 - Live on production (or Angad explicitly deferred deploy).
 - `GAPS.md` exists and was shown to Angad.
