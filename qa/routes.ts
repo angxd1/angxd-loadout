@@ -5,6 +5,8 @@ export const MISSION_SLUGS = content.missions
   .filter((m) => m.name.trim() !== "" && !/^todo\b/i.test(m.name.trim()))
   .map((m) => m.slug);
 
+export const M5_ROUTES = ["/menu", "/campaign", "/comms", "/squads", "/recruiter"];
+
 export const M4_ROUTES = ["/squads", "/loadout", "/barracks", "/comms", "/intel", "/options"];
 
 /** Every page route to screenshot and smoke-test. Update as milestones add screens. */
@@ -20,3 +22,13 @@ export const VIEWPORTS = [
 
 export const QA_PORT = Number(process.env.QA_PORT ?? 3200);
 export const QA_BASE_URL = `http://127.0.0.1:${QA_PORT}`;
+
+/**
+ * Live-mode QA: a second production build (.next-live) with this fake API URL
+ * inlined. `.test` never resolves, so every API call must be mocked with
+ * page.route() (qa/live-mock.ts).
+ */
+export const QA_API_URL = "https://api.loadout.test";
+export const QA_LIVE_PORT = Number(process.env.QA_LIVE_PORT ?? 3201);
+export const QA_LIVE_BASE_URL = `http://127.0.0.1:${QA_LIVE_PORT}`;
+export const LIVE_DIST_DIR = ".next-live";

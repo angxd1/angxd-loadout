@@ -1,6 +1,7 @@
 # deps & build
 node_modules/
 .next/
+.next-live/
 out/
 .vercel/
 cdk.out/
