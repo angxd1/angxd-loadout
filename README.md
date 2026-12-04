@@ -66,7 +66,8 @@ Everything on the site comes from one file, [`content/content.json`](content/con
 npm install
 npm run dev          # http://localhost:3000
 npm run build
-npm run qa:smoke     # Playwright smoke tests against production builds
+npm run qa:build-live   # second build with a fake API URL, for the live-widget tests
+npm run qa:smoke     # Playwright smoke tests against both production builds
 npm run qa:shots     # screenshots of every route, desktop and phone
 ```
 
