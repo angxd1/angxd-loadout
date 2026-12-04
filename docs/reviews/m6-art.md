@@ -1,4 +1,4 @@
-ART DIRECTOR — M6 — PASS (re-review; MAJOR 2 pending owner decision)
+ART DIRECTOR — M6 — PASS (re-review; MAJOR 2 resolved by owner decision)
 
 The original review (verdict at the time: CHANGES NEEDED) is kept below. The re-review is at the end.
 
@@ -43,7 +43,7 @@ WHAT'S WORKING
 
 ## RE-REVIEW (HEAD 3b28048, fresh production build, screenshots regenerated)
 
-ART DIRECTOR — M6 — PASS (MAJOR 2 pending owner decision)
+ART DIRECTOR — M6 — PASS (MAJOR 2 resolved by owner decision)
 
 Checked: I re-measured against `next start` on the current .next build (BUILD_ID 15:21, after fix 7e2966f at 15:15). I re-read menu-pad-hints-phone-390, comms-pad-focus-phone-390, not-found-desktop-1440 and menu-pad-connected-toast-desktop-1440, and the fix commits f05e51b, 4d3070f, ed14340, b77b1ac, 4f05a92 and 7e2966f.
 
@@ -52,7 +52,7 @@ BLOCKER
 
 MAJOR
 - [RESOLVED] Phone menu overflow. I ran the same Playwright probe at 390×844 (isMobile, hasTouch): ArrowDown through every item on /menu and on /campaign. `scrollWidth` stays 390 and the phone bar top stays at 795 on every step (before the fix, SQUADS was 436, LOADOUT 481, BARRACKS 409 and INTEL 399). In menu-pad-hints-phone-390 the expanded SQUADS rows now truncate on purpose ("Bluepri…", "AWS Student Builder Group (…") inside the frame, and the intro and phone bar are intact. The new tap-based smoke test in qa/m6.spec.ts covers it.
-- [PENDING OWNER DECISION] Recruiter mode's mobile Lighthouse performance is 93–94 against the ≥95 bar in DESIGN §13. Per the coordinator, this is now Angad's call: accept it and amend DESIGN §13, or take the trade-offs. I'm not re-deciding it. Art-side note for that decision: the evidence (LCP = FCP ≈ 146 ms unthrottled; the simulated 3.1 s comes from preloaded fonts and the framework JS) points to a measurement-model cost, not a visible one. Dropping Barlow or Inter to chase the number would cost the identity, and I'd advise against it. Whatever he decides, the README Performance line has to state the measured figure, and it currently does.
+- [RESOLVED BY OWNER, 4 Dec 2026: target lowered to ≥93 in DESIGN.md and MILESTONES.md] Recruiter mode's mobile Lighthouse performance is 93–94 against the ≥95 bar in DESIGN §13. Per the coordinator, this is now Angad's call: accept it and amend DESIGN §13, or take the trade-offs. I'm not re-deciding it. Art-side note for that decision: the evidence (LCP = FCP ≈ 146 ms unthrottled; the simulated 3.1 s comes from preloaded fonts and the framework JS) points to a measurement-model cost, not a visible one. Dropping Barlow or Inter to chase the number would cost the identity, and I'd advise against it. Whatever he decides, the README Performance line has to state the measured figure, and it currently does.
 
 MINOR — resolved
 - PAD 1 status dot is now round (menu-pad-connected-toast-desktop-1440 matches the toast's ●).
