@@ -8,6 +8,7 @@ export const STORAGE_KEYS = {
   sound: "loadout:sound",
   motion: "loadout:motion",
   ambient: "loadout:ambient",
+  lobbyName: "loadout:lobby-name",
 } as const;
 
 export function safeGet(key: string): string | null {
