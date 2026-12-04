@@ -12,7 +12,9 @@
     "qa:shots": "tsx qa/shots.ts",
     "qa:smoke": "playwright test -c qa/playwright.config.ts",
     "qa:build-live": "NEXT_DIST_DIR=.next-live NEXT_PUBLIC_API_URL=https://api.loadout.test next build",
-    "qa:shots:live": "tsx qa/shots-live.ts"
+    "qa:shots:live": "tsx qa/shots-live.ts",
+    "qa:lh": "tsx qa/lighthouse.ts",
+    "qa:readme-shots": "tsx qa/readme-shots.ts"
   },
   "dependencies": {
     "motion": "^14.14.0",

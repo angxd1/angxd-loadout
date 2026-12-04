@@ -14,6 +14,7 @@ next-env.d.ts
 
 # qa artifacts
 /qa/screenshots/
+/qa/lighthouse/
 /test-results/
 /playwright-report/
 
