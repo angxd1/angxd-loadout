@@ -11,6 +11,7 @@ import { CopyEmailButton } from "@/components/recruiter/CopyEmailButton";
 import { StatusChip } from "@/components/recruiter/StatusChip";
 import { useSound } from "@/lib/audio/AudioProvider";
 import type { PreviewVisual as Visual } from "@/lib/menu";
+import { usePreviewSwapped } from "../PreviewFrame";
 import { OptionsControls } from "./OptionsControls";
 
 let stampPlayed = false;
@@ -21,10 +22,12 @@ function Grid({ children, className = "" }: { children: ReactNode; className?: s
 
 export function PhotoBand({ v }: { v: Extract<Visual, { kind: "photo" }> }) {
   const { play } = useSound();
+  // Only the first, server-rendered preview is the LCP candidate; swapped-in ones load normally.
+  const swapped = usePreviewSwapped();
   return (
     <div className="relative h-full w-full overflow-hidden border border-line bg-bg-0">
       <div data-parallax className="absolute -inset-2 transition-transform duration-150 ease-out">
-        <Image src={v.src} alt={v.alt} fill sizes="(min-width: 1024px) 730px, 100vw" className="object-cover" priority />
+        <Image src={v.src} alt={v.alt} fill sizes="(min-width: 1024px) 730px, 100vw" className="object-cover" priority={!swapped} />
       </div>
       <div aria-hidden="true" className="absolute inset-0 bg-bg-0/25" />
       <div aria-hidden="true" className="absolute inset-0 bg-[repeating-linear-gradient(to_bottom,rgb(0_0_0/0.18)_0_1px,transparent_1px_3px)]" />

@@ -12,6 +12,11 @@ import { usePointerKind, useReducedMotion } from "@/lib/input/usePointerKind";
  */
 const SwapEntrance = createContext(false);
 
+/** True once the visitor has swapped the preview (later images needn't preload). */
+export function usePreviewSwapped(): boolean {
+  return useContext(SwapEntrance);
+}
+
 /** Motion `initial` for a preview child: none on first paint or reduced motion. */
 export function usePreviewEntrance<T>(from: T): T | false {
   const animate = useContext(SwapEntrance);
