@@ -8,8 +8,7 @@ import { Readout, type ReadoutRow } from "@/components/hud/Readout";
 import { Schematic } from "@/components/hud/Schematic";
 import { StatusTag } from "@/components/hud/StatusTag";
 import type { CampaignEntry } from "@/lib/campaign";
-import { useReducedMotion } from "@/lib/input/usePointerKind";
-import { PreviewFrame } from "./PreviewFrame";
+import { PreviewFrame, usePreviewEntrance } from "./PreviewFrame";
 import { PhotoBand } from "./previews/PreviewVisual";
 
 /** Up to 3 readout rows, filled only: OUTCOME (or EVENT), SQUAD, STACK. */
@@ -47,7 +46,7 @@ function Band({ entry, compact }: { entry: CampaignEntry; compact: boolean }) {
 
 /** Mission dossier: band, eyebrow, title, one-liner, note, readout, CTA. */
 export function CampaignBody({ entry, onCta, compact = false }: { entry: CampaignEntry; onCta: () => void; compact?: boolean }) {
-  const reduced = useReducedMotion();
+  const rowFrom = usePreviewEntrance({ opacity: 0, y: 4 });
   const eyebrow = [entry.code, entry.flagship ? "Flagship" : undefined, entry.event].filter(Boolean).join(" · ");
   const rows = readoutRows(entry, compact);
   return (
@@ -81,7 +80,7 @@ export function CampaignBody({ entry, onCta, compact = false }: { entry: Campaig
           {rows.map((row, i) => (
             <m.div
               key={row.key}
-              initial={reduced ? false : { opacity: 0, y: 4 }}
+              initial={rowFrom}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.16, delay: i * 0.03, ease: [0.22, 1, 0.36, 1] }}
             >

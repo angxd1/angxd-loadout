@@ -4,9 +4,8 @@ import { m } from "motion/react";
 import { KeyCap } from "@/components/hud/KeyCap";
 import { Readout } from "@/components/hud/Readout";
 import { StatBar } from "@/components/hud/StatBar";
-import { useReducedMotion } from "@/lib/input/usePointerKind";
 import type { MenuEntry } from "@/lib/menu";
-import { PreviewFrame } from "./PreviewFrame";
+import { PreviewFrame, usePreviewEntrance } from "./PreviewFrame";
 import { PreviewVisual } from "./previews/PreviewVisual";
 
 type BodyProps = {
@@ -17,7 +16,7 @@ type BodyProps = {
 
 /** Title, description, readout, bar and CTA for one menu entry. */
 export function PreviewBody({ entry, onCta, compact = false }: BodyProps) {
-  const reduced = useReducedMotion();
+  const rowFrom = usePreviewEntrance({ opacity: 0, y: 4 });
   const rows = compact ? entry.readout.slice(0, 2) : entry.readout;
   return (
     <div className="flex h-full flex-col">
@@ -41,7 +40,7 @@ export function PreviewBody({ entry, onCta, compact = false }: BodyProps) {
           {rows.map((row, i) => (
             <m.div
               key={row.key}
-              initial={reduced ? false : { opacity: 0, y: 4 }}
+              initial={rowFrom}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.16, delay: i * 0.03, ease: [0.22, 1, 0.36, 1] }}
             >

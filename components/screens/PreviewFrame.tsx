@@ -1,9 +1,23 @@
 "use client";
 
 import { m } from "motion/react";
-import { useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { createContext, useContext, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { Frame } from "@/components/hud/Frame";
 import { usePointerKind, useReducedMotion } from "@/lib/input/usePointerKind";
+
+/**
+ * False while the panel still shows the content it was server-rendered with.
+ * The first paint must not start at opacity 0: that held the menu's LCP image
+ * back until hydration. Entrances play only once the visitor swaps content.
+ */
+const SwapEntrance = createContext(false);
+
+/** Motion `initial` for a preview child: none on first paint or reduced motion. */
+export function usePreviewEntrance<T>(from: T): T | false {
+  const animate = useContext(SwapEntrance);
+  const reduced = useReducedMotion();
+  return animate && !reduced ? from : false;
+}
 
 type PreviewFrameProps = {
   /** Accessible name of the panel, e.g. "Preview: Campaign". */
@@ -27,6 +41,9 @@ export function PreviewFrame({ ariaLabel, label, swapKey, children, marker }: Pr
   const ref = useRef<HTMLElement>(null);
   const [coords, setCoords] = useState<{ x: number; y: number } | null>(null);
   const interactive = pointer === "fine" && !reduced;
+  const [firstKey] = useState(swapKey);
+  const [swapped, setSwapped] = useState(false);
+  if (!swapped && swapKey !== firstKey) setSwapped(true);
 
   const onMove = (e: PointerEvent<HTMLElement>) => {
     if (!interactive || !ref.current) return;
@@ -67,11 +84,11 @@ export function PreviewFrame({ ariaLabel, label, swapKey, children, marker }: Pr
         <m.div
           key={swapKey}
           className="h-full"
-          initial={reduced ? false : { opacity: 0, y: 8 }}
+          initial={swapped && !reduced ? { opacity: 0, y: 8 } : false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
         >
-          {children}
+          <SwapEntrance.Provider value={swapped}>{children}</SwapEntrance.Provider>
         </m.div>
       </Frame>
     </section>
