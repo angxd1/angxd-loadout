@@ -32,9 +32,9 @@ describe("presence", () => {
     assert.ok(!keys.includes("203.0.113.7"));
   });
 
-  it("rate-limits heartbeats to 6 per minute per visitor", async () => {
+  it("rate-limits heartbeats to 20 per minute per visitor", async () => {
     const { post } = setup(1_800_000_040 - (1_800_000_040 % 60));
-    for (let i = 0; i < 6; i++) assert.equal((await post("/presence/heartbeat", {})).status, 200);
+    for (let i = 0; i < 20; i++) assert.equal((await post("/presence/heartbeat", {})).status, 200);
     const res = await post("/presence/heartbeat", {});
     assert.equal(res.status, 429);
     assert.ok(Number(res.headers?.["retry-after"]) > 0);

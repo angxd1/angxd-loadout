@@ -22,8 +22,12 @@ export type Limit = { bucket: string; limit: number; windowS: number; perVisitor
 
 /** Per-visitor cap across every route (on top of API Gateway's stage throttle). */
 export const LIMIT_ALL: Limit = { bucket: "all", limit: 120, windowS: 60, perVisitor: true };
-/** Clients send one heartbeat per 30s; 6/min leaves room for a few tabs. */
-export const LIMIT_HEARTBEAT: Limit = { bucket: "hb", limit: 6, windowS: 60, perVisitor: true };
+/**
+ * Clients send one heartbeat per 30s plus one per route change (≥10s apart):
+ * ≤6/min per tab. 20/min leaves room for several tabs, reloads, or a few
+ * people sharing one network (one salted IP hash).
+ */
+export const LIMIT_HEARTBEAT: Limit = { bucket: "hb", limit: 20, windowS: 60, perVisitor: true };
 /** Lobby posts: 2 per 10 minutes and 5 per day per visitor... */
 export const LIMIT_LOBBY_BURST: Limit = { bucket: "lobby10m", limit: 2, windowS: 600, perVisitor: true };
 export const LIMIT_LOBBY_DAY: Limit = { bucket: "lobbyday", limit: 5, windowS: 86_400, perVisitor: true };
