@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { Frame } from "@/components/hud/Frame";
 import { useSound } from "@/lib/audio/AudioProvider";
 import { LOBBY_MESSAGE_MAX, LOBBY_NAME_MAX } from "@/lib/live/limits";
@@ -12,7 +12,7 @@ type Phase =
   | { kind: "posting" }
   | { kind: "posted"; name: string }
   | { kind: "cooldown"; until: number; seconds: number }
-  | { kind: "rejected" }
+  | { kind: "rejected"; reason: "language" | "links" }
   | { kind: "invalid" }
   | { kind: "failed" };
 
@@ -23,8 +23,9 @@ const pad = (n: number, w: number) => String(n).padStart(w, "0");
 const clock = (s: number) => `${Math.floor(s / 60)}:${pad(s % 60, 2)}`;
 
 const labelClass = "font-mono text-[11px] font-medium tracking-[0.08em] uppercase";
+/** Invalid fields keep the --alert border while focused; focus then shows as an amber outline. */
 const fieldClass =
-  "w-full border bg-bg-0 px-4 text-[15px] text-text-0 placeholder:text-text-2 transition-colors duration-[120ms] focus:border-accent focus:outline-none read-only:opacity-70";
+  "w-full border border-line bg-bg-0 px-4 text-[15px] text-text-0 placeholder:text-text-2 transition-colors duration-[120ms] focus:border-accent focus:outline-none read-only:opacity-70 aria-invalid:border-alert aria-invalid:focus:border-alert aria-invalid:focus:outline-1 aria-invalid:focus:outline-offset-2 aria-invalid:focus:outline-accent";
 
 function FieldError({ id, text }: { id: string; text?: string }) {
   if (!text) return null;
@@ -35,6 +36,18 @@ function FieldError({ id, text }: { id: string; text?: string }) {
       </span>
       {text}
     </p>
+  );
+}
+
+/** Status line with a hanging indent under its glyph. */
+function StatusLine({ glyph, glyphClass, tone = "text-text-0", children }: { glyph: string; glyphClass: string; tone?: string; children: ReactNode }) {
+  return (
+    <span className={`grid grid-cols-[auto_1fr] gap-x-1.5 ${tone}`}>
+      <span aria-hidden="true" className={glyphClass}>
+        {glyph}
+      </span>
+      <span>{children}</span>
+    </span>
   );
 }
 
@@ -110,11 +123,11 @@ export function LobbyForm({ ready, email, onPost }: { ready: boolean; email?: st
         break;
       case "rejected":
         setErrors({ message: undefined });
-        setPhase({ kind: "rejected" });
+        setPhase({ kind: "rejected", reason: out.reason });
         messageRef.current?.focus();
         break;
       case "invalid":
-        setErrors({ [out.field]: out.field === "name" ? "Letters, numbers, spaces and . _ ' - only" : "Check the message" });
+        setErrors({ [out.field]: out.field === "name" ? "Use letters, numbers, spaces or . _ ' -" : "Check the message" });
         setPhase({ kind: "invalid" });
         (out.field === "name" ? nameRef : messageRef).current?.focus();
         break;
@@ -145,7 +158,13 @@ export function LobbyForm({ ready, email, onPost }: { ready: boolean; email?: st
 
   return (
     <Frame label="Transmit // Post a message" chamfer={12} className="h-full" innerClassName="!p-4 md:!p-8">
-      <h3 id="lobby-form-title" ref={headingRef} tabIndex={-1} className="sr-only">
+      {/* Esc from a field lands here: hidden until focused, then a visible amber-outlined line. */}
+      <h3
+        id="lobby-form-title"
+        ref={headingRef}
+        tabIndex={-1}
+        className="sr-only font-mono text-[11px] tracking-[0.08em] text-text-1 uppercase focus:not-sr-only focus:mb-4 focus:block focus:outline-1 focus:outline-offset-4 focus:outline-accent"
+      >
         Post a message to the lobby
       </h3>
       <form aria-labelledby="lobby-form-title" aria-busy={posting} noValidate onSubmit={submit} className="space-y-6">
@@ -175,7 +194,7 @@ export function LobbyForm({ ready, email, onPost }: { ready: boolean; email?: st
               if (errors.name) setErrors((cur) => ({ ...cur, name: undefined }));
             }}
             onKeyDown={onFieldKey}
-            className={`${fieldClass} mt-2 h-12 ${errors.name ? "border-alert" : "border-line"}`}
+            className={`${fieldClass} mt-2 h-12`}
           />
           <FieldError id="lobby-name-error" text={errors.name} />
         </div>
@@ -208,7 +227,7 @@ export function LobbyForm({ ready, email, onPost }: { ready: boolean; email?: st
               if (phase.kind === "rejected" || phase.kind === "invalid") setPhase({ kind: "idle" });
             }}
             onKeyDown={onMessageKey}
-            className={`${fieldClass} mt-2 block h-24 resize-none py-3 leading-normal ${messageBad ? "border-alert" : "border-line"}`}
+            className={`${fieldClass} mt-2 block h-24 resize-none py-3 leading-normal`}
           />
           <div aria-hidden="true" className="mt-2 flex gap-0.5">
             {Array.from({ length: SEGMENTS }, (_, i) => (
@@ -229,9 +248,10 @@ export function LobbyForm({ ready, email, onPost }: { ready: boolean; email?: st
         <div>
           <button
             type="submit"
-            disabled={!ready || cooling}
-            aria-disabled={posting || undefined}
-            className="relative inline-flex h-12 w-full min-w-[200px] items-center justify-center gap-2 overflow-hidden bg-accent px-6 font-mono text-[13px] font-medium tracking-[0.08em] text-bg-0 uppercase transition-[filter] duration-[120ms] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:bg-bg-2 disabled:text-text-2 md:w-auto"
+            disabled={!ready}
+            aria-disabled={posting || cooling || undefined}
+            data-cooling={cooling || undefined}
+            className="relative inline-flex h-12 w-full min-w-[200px] items-center justify-center gap-2 overflow-hidden bg-accent px-6 font-mono text-[13px] font-medium tracking-[0.08em] text-bg-0 uppercase transition-[filter] duration-[120ms] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:bg-bg-2 disabled:text-text-2 data-cooling:cursor-not-allowed data-cooling:bg-bg-2 data-cooling:text-text-2 data-cooling:hover:brightness-100 md:w-auto"
           >
             {posting ? (
               <>
@@ -257,40 +277,25 @@ export function LobbyForm({ ready, email, onPost }: { ready: boolean; email?: st
               "Syncing…"
             )}
           </button>
-          <p role="status" aria-live="polite" className="mt-4 min-h-5 font-mono text-xs tracking-[0.08em] uppercase">
+          <p role="status" aria-live="polite" className="mt-4 min-h-5 font-mono text-xs tracking-[0.08em] uppercase md:min-h-10">
             {phase.kind === "posted" ? (
-              <span className="text-text-1">
-                <span aria-hidden="true" className="mr-1.5 text-ok">
-                  ●
-                </span>
+              <StatusLine glyph="●" glyphClass="text-ok" tone="text-text-1">
                 Sent — thanks, <span className="normal-case">{phase.name}</span>.
-              </span>
+              </StatusLine>
             ) : cooling ? (
-              <span className="text-text-1">
-                <span aria-hidden="true" className="mr-1.5 text-data">
-                  ■
-                </span>
-                Cooldown — try again in {phase.seconds}s.
-              </span>
+              <StatusLine glyph="■" glyphClass="text-data" tone="text-text-1">
+                Cooldown — try again in {phase.seconds} sec.
+              </StatusLine>
             ) : phase.kind === "rejected" ? (
-              <span className="text-text-0">
-                <span aria-hidden="true" className="mr-1.5 text-alert">
-                  ▲
-                </span>
-                Not sent — blocked by the language filter. Reword and try again.
-              </span>
+              <StatusLine glyph="▲" glyphClass="text-alert">
+                {phase.reason === "links" ? "Not sent — links aren’t allowed in the lobby. Remove it and try again." : "Not sent — blocked by the language filter. Reword and try again."}
+              </StatusLine>
             ) : phase.kind === "invalid" ? (
-              <span className="text-text-0">
-                <span aria-hidden="true" className="mr-1.5 text-alert">
-                  ▲
-                </span>
+              <StatusLine glyph="▲" glyphClass="text-alert">
                 Not sent — check the highlighted field.
-              </span>
+              </StatusLine>
             ) : phase.kind === "failed" ? (
-              <span className="text-text-0">
-                <span aria-hidden="true" className="mr-1.5 text-alert">
-                  ▲
-                </span>
+              <StatusLine glyph="▲" glyphClass="text-alert">
                 Not sent — link dropped. Try again
                 {email ? (
                   <>
@@ -302,7 +307,7 @@ export function LobbyForm({ ready, email, onPost }: { ready: boolean; email?: st
                 ) : (
                   "."
                 )}
-              </span>
+              </StatusLine>
             ) : null}
           </p>
         </div>

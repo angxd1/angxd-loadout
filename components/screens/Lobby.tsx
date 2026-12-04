@@ -26,8 +26,8 @@ function Offline({ email, canRetry, onRetry, focusRetry }: { email?: string; can
             </span>
             Comms offline —{" "}
             {email ? (
-              <a href={`mailto:${email}`} className="inline-flex min-h-6 items-center underline-offset-4 hover:underline">
-                email me
+              <a href={`mailto:${email}`} className="inline-flex min-h-6 items-center text-text-1 underline-offset-4 hover:text-text-0 hover:underline">
+                Email me ›
               </a>
             ) : (
               "email me"

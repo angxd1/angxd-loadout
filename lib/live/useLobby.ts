@@ -10,7 +10,7 @@ export type LobbyStatus = "loading" | "ready" | "offline";
 export type PostOutcome =
   | { kind: "posted"; message: LobbyMessage }
   | { kind: "cooldown"; seconds: number }
-  | { kind: "rejected" }
+  | { kind: "rejected"; reason: "language" | "links" }
   | { kind: "invalid"; field: "name" | "message" }
   | { kind: "failed" };
 
@@ -79,6 +79,13 @@ export function useLobby(section: RefObject<HTMLElement | null>) {
     return () => io.disconnect();
   }, [section, status]);
 
+  // The SENT tag on your own post holds for 4s (M5 brief §3.2).
+  useEffect(() => {
+    if (!ownId) return;
+    const t = window.setTimeout(() => setOwnId(null), 4000);
+    return () => window.clearTimeout(t);
+  }, [ownId]);
+
   useEffect(() => {
     if (status !== "ready") return;
     const t = window.setInterval(() => {
@@ -103,7 +110,7 @@ export function useLobby(section: RefObject<HTMLElement | null>) {
       return { kind: "posted", message: msg };
     }
     if (res.status === 429) return { kind: "cooldown", seconds: res.retryAfter ?? DEFAULT_COOLDOWN_S };
-    if (res.status === 400 && res.error?.error === "rejected") return { kind: "rejected" };
+    if (res.status === 400 && res.error?.error === "rejected") return { kind: "rejected", reason: res.error.reason === "links" ? "links" : "language" };
     if (res.status === 400 && res.error?.error === "invalid" && (res.error.field === "name" || res.error.field === "message")) {
       return { kind: "invalid", field: res.error.field };
     }
