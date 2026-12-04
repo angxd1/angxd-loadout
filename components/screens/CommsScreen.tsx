@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { Frame } from "@/components/hud/Frame";
 import { HudClock } from "@/components/hud/HudClock";
 import { KeyCap } from "@/components/hud/KeyCap";
@@ -12,6 +12,9 @@ import { useSound } from "@/lib/audio/AudioProvider";
 import type { Channel, CommsData } from "@/lib/comms";
 import { useMenuNav } from "@/lib/input/useMenuNav";
 import { ignoreKey, useGo } from "@/lib/input/useScreenNav";
+import { useLobby, type LobbyStatus } from "@/lib/live/useLobby";
+import { prefersReducedMotion } from "@/lib/settings";
+import { Lobby } from "./Lobby";
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
@@ -35,14 +38,16 @@ function open(channel: Channel) {
 
 /**
  * COMMS (M4 brief §3.4): channel rows that print the real address/URL, a
- * copy button (and the C key), and a transmission panel. The guestbook lobby
- * ships in M5; until then it's one offline line pointing at email.
+ * copy button (and the C key), and a transmission panel. M5 adds the lobby
+ * guestbook below; the panel's last line mirrors the lobby's state.
  */
 export function CommsScreen({ data }: { data: CommsData }) {
   const { channels, email } = data;
   const { play } = useSound();
   const { go } = useGo();
   const [toast, setToast] = useState<Toast>(null);
+  const lobbySection = useRef<HTMLDivElement>(null);
+  const lobby = useLobby(lobbySection);
 
   const copy = useCallback(async () => {
     if (!email) return;
@@ -200,21 +205,13 @@ export function CommsScreen({ data }: { data: CommsData }) {
                   ) : null}
                 </div>
               ) : null}
-              {email ? (
-                <p className="mt-6 border-t border-line pt-4 font-mono text-xs tracking-[0.08em] text-text-2 uppercase">
-                  <span aria-hidden="true" className="mr-2">
-                    ●
-                  </span>
-                  Lobby {"// "}Offline —{" "}
-                  <a href={`mailto:${email}`} className="inline-flex min-h-6 items-center text-text-1 underline-offset-4 hover:text-text-0 hover:underline">
-                    Email me ›
-                  </a>
-                </p>
-              ) : null}
+              <LobbyLine status={lobby.status} email={email} />
             </Frame>
           </div>
         ) : null}
       </div>
+
+      <Lobby lobby={lobby} name={data.name} email={email} sectionRef={lobbySection} />
 
       <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-20 z-50 flex justify-center px-4 md:bottom-28">
         {toast ? (
@@ -231,5 +228,54 @@ export function CommsScreen({ data }: { data: CommsData }) {
         ) : null}
       </div>
     </main>
+  );
+}
+
+/** Last line of the Transmission panel: mirrors the lobby (M5 brief §3.2 states table). */
+function LobbyLine({ status, email }: { status: LobbyStatus; email?: string }) {
+  const toForm = (e: MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    const target = document.getElementById("lobby");
+    target?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+    document.getElementById("lobby-name")?.focus({ preventScroll: true });
+  };
+  const line = "mt-6 border-t border-line pt-4 font-mono text-xs tracking-[0.08em] text-text-2 uppercase";
+  if (status === "ready") {
+    return (
+      <p className={line}>
+        <span aria-hidden="true" className="mr-2 text-ok">
+          ●
+        </span>
+        Lobby {"// "}Online —{" "}
+        <a href="#lobby" onClick={toForm} className="inline-flex min-h-6 items-center text-text-1 underline-offset-4 hover:text-text-0 hover:underline">
+          Sign the guestbook <span aria-hidden="true">&nbsp;↓</span>
+        </a>
+      </p>
+    );
+  }
+  if (status === "loading") {
+    return (
+      <p className={line}>
+        <span aria-hidden="true" className="mr-2">
+          ◌
+        </span>
+        Lobby {"// "}Connecting
+        <span aria-hidden="true" className="live-dots inline-block w-[3ch]">
+          <span>···</span>
+        </span>
+      </p>
+    );
+  }
+  if (!email) return null;
+  return (
+    <p className={line}>
+      <span aria-hidden="true" className="mr-2">
+        ●
+      </span>
+      Lobby {"// "}Offline —{" "}
+      <a href={`mailto:${email}`} className="inline-flex min-h-6 items-center text-text-1 underline-offset-4 hover:text-text-0 hover:underline">
+        Email me ›
+      </a>
+    </p>
   );
 }
