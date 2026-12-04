@@ -9,6 +9,7 @@ import { GoLink } from "@/components/hud/GoLink";
 import { Readout } from "@/components/hud/Readout";
 import { ScreenHeader } from "@/components/hud/ScreenHeader";
 import { StatusChip } from "@/components/recruiter/StatusChip";
+import { ClassifiedSection } from "./ClassifiedSection";
 import type { BarracksData } from "@/lib/barracks.server";
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
@@ -171,6 +172,8 @@ export function BarracksScreen({ data }: { data: BarracksData }) {
           ) : (
             <div>{historyLink}</div>
           )}
+
+          <ClassifiedSection name={data.name} />
         </div>
       </div>
     </main>
