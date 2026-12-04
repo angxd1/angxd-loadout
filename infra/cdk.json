@@ -1,0 +1,8 @@
+{
+  "app": "npx tsx bin/loadout.ts",
+  "watch": { "include": ["bin/**", "lib/**", "lambda/**"] },
+  "context": {
+    "allowedOrigins": ["https://angad-portfolio1.vercel.app"],
+    "budgetLimitUsd": 1
+  }
+}
