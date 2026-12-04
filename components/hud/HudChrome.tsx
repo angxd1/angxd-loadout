@@ -249,7 +249,7 @@ export function HudChrome({ name, role, timezone, city, buildLabel, tickerLines,
         <span aria-hidden="true" className="font-mono text-[11px] tracking-[0.08em] text-text-2 uppercase">
           {pad ? (
             <span className="inline-flex items-center gap-1.5">
-              <PadGlyph button="south" /> Select · <PadGlyph button="east" /> Back
+              <PadGlyph button="south" /> Select
             </span>
           ) : (
             screen.phone
