@@ -3,6 +3,7 @@
 import { m } from "motion/react";
 import { ChipList } from "@/components/hud/Chip";
 import { KeyCap } from "@/components/hud/KeyCap";
+import { MissionViews } from "@/components/hud/LiveStats";
 import { Readout, type ReadoutRow } from "@/components/hud/Readout";
 import { Schematic } from "@/components/hud/Schematic";
 import { StatusTag } from "@/components/hud/StatusTag";
@@ -113,6 +114,7 @@ export function CampaignBody({ entry, onCta, compact = false }: { entry: Campaig
         {compact ? null : (
           <span className="font-mono text-[11px] tracking-[0.08em] text-text-2 uppercase">
             Route {"// "}/campaign/{entry.slug}
+            <MissionViews slug={entry.slug} />
           </span>
         )}
       </div>

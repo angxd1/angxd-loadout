@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import { Label } from "@/components/hud/Label";
+import { DeploymentsReadout } from "@/components/hud/LiveStats";
 import { StatusChip } from "@/components/recruiter/StatusChip";
 import { MenuItem } from "@/components/hud/MenuItem";
 import { useScreenTransition } from "@/components/hud/ScreenTransition";
@@ -160,6 +161,7 @@ export function MainMenu({ entries, name, status }: { entries: MenuEntry[]; name
               </>
             ) : null}
           </nav>
+          <DeploymentsReadout />
         </div>
         <div className="hidden md:col-span-7 md:block">
           {active ? (
