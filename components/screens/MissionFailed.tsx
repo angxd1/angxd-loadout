@@ -17,10 +17,10 @@ function SignalLost() {
           <path key={`${t.x}-${t.y}`} d={`M${t.x - 5} ${t.y}H${t.x + 5}M${t.x} ${t.y - 5}V${t.y + 5}`} stroke="var(--line-strong)" strokeWidth="1" />
         ))}
         <path d="M24 46 H118 L170 104 H252" stroke="var(--text-2)" strokeWidth="1.5" strokeLinejoin="miter" />
-        <path d="M262 104 H276 M288 104 H298 M310 104 H316" stroke="var(--text-2)" strokeWidth="1.5" />
+        <path d="M262 104 H274 M284 104 H292 M302 104 H307" stroke="var(--text-2)" strokeWidth="1.5" />
         <circle cx="24" cy="46" r="3" fill="var(--text-2)" />
-        <path className="blink" d="M333 97 L347 111 M347 97 L333 111" stroke="var(--text-1)" strokeWidth="2" />
-        <text x="340" y="136" textAnchor="middle" className="font-mono" fontSize="11" letterSpacing="0.9" fill="var(--text-2)">
+        <path className="blink" d="M319 97 L333 111 M333 97 L319 111" stroke="var(--text-1)" strokeWidth="2" />
+        <text x="326" y="136" textAnchor="middle" className="font-mono" fontSize="11" letterSpacing="0.9" fill="var(--text-2)">
           SIGNAL LOST
         </text>
       </svg>
