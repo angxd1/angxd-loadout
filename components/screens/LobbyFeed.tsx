@@ -23,24 +23,26 @@ function spoken(iso: string): string {
 
 function Row({ m, own, fresh }: { m: LobbyMessage; own: boolean; fresh: boolean }) {
   return (
-    <li className={`${fresh || own ? "lobby-row-in" : ""}`}>
-      <div className={`border-b border-line last:border-b-0 ${own ? "lobby-sent pl-3" : ""}`}>
+    <li className={`border-line [&+&]:border-t ${fresh || own ? "lobby-row-in" : ""}`}>
+      <div className={own ? "lobby-sent pl-3" : undefined}>
         <p className="sr-only">
-          {m.name}, {spoken(m.createdAt)}: {m.message}
+          <bdi>{m.name}</bdi>, {spoken(m.createdAt)}: <bdi>{m.message}</bdi>
         </p>
         <div aria-hidden="true" className="py-3 md:grid md:grid-cols-[104px_176px_1fr] md:gap-4">
           <time dateTime={m.createdAt} className="hidden pt-0.5 font-mono text-[11px] tracking-[0.08em] text-text-2 md:block">
             {stamp(m.createdAt)}
           </time>
           <p className="font-mono text-[13px] font-medium [overflow-wrap:anywhere] text-text-0">
-            {m.name}
+            <bdi>{m.name}</bdi>
             <span className="font-normal text-text-2 md:hidden">
               {" · "}
               <span className="text-[11px] tracking-[0.08em]">{stamp(m.createdAt)}</span>
             </span>
             {own ? <span className="ml-2 font-mono text-[11px] tracking-[0.08em] text-ok uppercase">Sent</span> : null}
           </p>
-          <p className="mt-1 text-[15px] leading-normal [overflow-wrap:anywhere] text-text-1 md:mt-0">{m.message}</p>
+          <p className="mt-1 text-[15px] leading-normal [overflow-wrap:anywhere] text-text-1 md:mt-0">
+            <bdi>{m.message}</bdi>
+          </p>
         </div>
       </div>
     </li>
