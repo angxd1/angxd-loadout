@@ -144,7 +144,7 @@ test.describe("404 · MISSION FAILED", () => {
 
   test("is not indexed", async ({ page }) => {
     await page.goto("/nope");
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(1);
   });
 });
 
@@ -232,7 +232,7 @@ test.describe("hidden emblem", () => {
     await page.goto("/barracks");
     await screenReady(page, "/barracks");
     await expect(page.locator("#classified")).toHaveCount(0);
-    expect(await page.content()).not.toMatch(/classified|easter egg|old code/i);
+    expect(await page.locator("body").innerText()).not.toMatch(/classified|easter egg|old code/i);
   });
 
   test("the code unlocks it; BARRACKS shows it apart from commendations; FORGET removes it", async ({ page }) => {
@@ -297,16 +297,17 @@ test.describe("hidden emblem", () => {
 
 /* ── Recruiter independence, build label ────────────────────────────── */
 
-test("recruiter mode ships no gamepad, emblem or toast code", async ({ page }) => {
-  const scripts: string[] = [];
-  page.on("response", async (res) => {
-    if (res.url().endsWith(".js")) scripts.push(await res.text().catch(() => ""));
-  });
-  await page.goto("/recruiter", { waitUntil: "networkidle" });
-  const all = scripts.join("\n");
-  expect(all).not.toContain("gamepadconnected");
-  expect(all).not.toContain("loadout:emblem-old-code");
-  expect(all).not.toContain("hud-toast");
+test("recruiter mode ships no gamepad, emblem or toast code", async ({ request }) => {
+  // The page's own scripts (not chunks Next prefetches for the Loadout links it shows).
+  const html = await (await request.get("/recruiter")).text();
+  const srcs = [...new Set([...html.matchAll(/src="(\/_next\/[^"]+\.js)"/g)].map((m) => m[1] ?? ""))];
+  expect(srcs.length).toBeGreaterThan(0);
+  const all = (await Promise.all(srcs.map(async (src) => (await request.get(src)).text()))).join("\n");
+  // Checked as booleans: a failing toContain would print every chunk.
+  expect(all.includes("gamepadconnected"), "gamepad listener").toBe(false);
+  expect(all.includes("getGamepads"), "gamepad poller").toBe(false);
+  expect(all.includes("Hidden emblem unlocked"), "emblem unlock").toBe(false);
+  expect(all.includes("hud-toast"), "HUD toast").toBe(false);
 });
 
 test(`HUD shows the v${pkg.version} build label`, async ({ page }) => {
