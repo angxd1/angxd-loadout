@@ -100,6 +100,7 @@ html {
 
 /* Static texture: vignette + scanlines (§6). No animation. */
 .hud-backdrop {
+  contain: strict;
   position: fixed;
   inset: 0;
   z-index: -1;
@@ -111,6 +112,7 @@ html {
 
 /* Static 3% film noise, Loadout routes only (§6). */
 .hud-noise {
+  contain: strict;
   position: fixed;
   inset: 0;
   z-index: -1;
