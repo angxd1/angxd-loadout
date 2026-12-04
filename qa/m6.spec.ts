@@ -316,3 +316,25 @@ test(`HUD shows the v${pkg.version} build label`, async ({ page }) => {
   await expect(page.locator("footer")).toContainText(`v${pkg.version}`);
   expect(pkg.version).toBe("1.0.0");
 });
+
+/* Art review M6: an expanded phone accordion item must never widen the page. */
+for (const path of ["/menu", "/campaign"]) {
+  test(`${path}: no sideways scroll at 390px with any item expanded`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const page = await ctx.newPage();
+    await returning(page);
+    await page.goto(path);
+    await screenReady(page, path);
+    const headers = page.locator("main button[aria-expanded]");
+    const n = await headers.count();
+    expect(n).toBeGreaterThan(1);
+    for (let i = 0; i < n; i++) {
+      const header = headers.nth(i);
+      if ((await header.getAttribute("aria-expanded")) !== "true") await header.click();
+      await expect(header).toHaveAttribute("aria-expanded", "true");
+      const width = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect(width, `item ${i + 1}`).toBeLessThanOrEqual(390);
+    }
+    await ctx.close();
+  });
+}
